@@ -16,3 +16,4 @@
 
 # 1RM calculator
 - [x] Add a one-rep-max calculator below the home tiles (weight and reps in, estimate out).
+- [x] Add a three-row table for reps 1–20: reps, percent of the 1RM, weight from the entered lift.
