@@ -13,3 +13,6 @@
 
 # Sign-in screen
 - [x] Add an eye button to the password field that shows or hides the password.
+
+# 1RM calculator
+- [x] Add a one-rep-max calculator below the home tiles (weight and reps in, estimate out).

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getOpenTraining, keys, startTraining } from "@/lib/db";
 import { formatDateTime } from "@/lib/workout";
 import { Screen } from "@/components/app/AppHeader";
+import { OneRepMaxCalculator } from "@/components/app/OneRepMaxCalculator";
 
 export const Route = createFileRoute("/_authenticated/home")({
   head: () => ({
@@ -94,6 +95,7 @@ function Home() {
             <span className="font-display text-2xl font-bold uppercase leading-tight">Statistics</span>
           </button>
         </div>
+        <OneRepMaxCalculator />
       </div>
     </Screen>
   );
