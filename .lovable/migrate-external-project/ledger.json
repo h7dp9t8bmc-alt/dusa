@@ -32,7 +32,7 @@
   "source": "owner-only RLS on all five tables",
   "outcome": "migrate",
   "status": "pending",
-  "next_action": "signed-in check of owner-only access not run yet"
+  "next_action": "policies applied unchanged; second-account isolation not exercised"
  },
  {
   "capability": "uploaded file bytes",
@@ -87,7 +87,7 @@
   "capability": "verification",
   "source": "vitest tests in src/test",
   "outcome": "run",
-  "status": "pending",
-  "next_action": "signed-in create/read/update/delete flow not exercised in browser"
+  "status": "verified",
+  "next_action": "signed-in create/read/delete of plan and exercise passed as a test user; training logging not exercised"
  }
 ]
