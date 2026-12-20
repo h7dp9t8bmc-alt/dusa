@@ -1,0 +1,36 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { createPlan, keys, listPlans } from "@/lib/db";
+import { AppHeader, Screen } from "@/components/app/AppHeader";
+import { PlanImport } from "@/components/app/PlanTransfer";
+
+export const Route = createFileRoute("/_authenticated/plans/")({
+  head: () => ({ meta: [{ title: "Plans — RepLog" }, { name: "description", content: "Manage training plans." }, { property: "og:title", content: "Plans — RepLog" }, { property: "og:description", content: "Manage training plans." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  component: Plans,
+});
+
+function Plans() {
+  const navigate = useNavigate();
+  const [name, setName] = useState("");
+  const plans = useQuery({ queryKey: keys.plans, queryFn: listPlans });
+  const add = useMutation({ mutationFn: createPlan, onSuccess: (p) => navigate({ to: "/plans/$planId", params: { planId: p.id } }), onError: (e) => toast.error(e.message) });
+  return (
+    <Screen>
+      <AppHeader title="Plans" back={{ to: "/home" }} />
+      <Link to="/exercises" className="mb-4 flex h-14 items-center justify-center rounded-2xl bg-secondary text-lg font-bold uppercase">Manage exercises</Link>
+      <PlanImport />
+      <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) add.mutate(name.trim()); }} className="mb-6 flex gap-2">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="New plan name" aria-label="New plan name" className="h-14 min-w-0 flex-1 rounded-2xl border border-input bg-card px-4 text-lg outline-hidden" />
+        <button className="h-14 rounded-2xl bg-primary px-5 font-bold uppercase text-primary-foreground">Create</button>
+      </form>
+      <ul className="flex flex-col gap-3">
+        {plans.data?.map((p) => (
+          <li key={p.id}><Link to="/plans/$planId" params={{ planId: p.id }} className="block truncate rounded-2xl bg-card p-4 font-display text-2xl font-bold uppercase">{p.name}</Link></li>
+        ))}
+      </ul>
+      {plans.data?.length === 0 ? <p className="text-muted-foreground">No plans yet.</p> : null}
+    </Screen>
+  );
+}

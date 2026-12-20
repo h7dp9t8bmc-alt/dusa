@@ -10,33 +10,171 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ShareRouteImport } from './routes/share'
+import { Route as AuthenticatedExercisesRouteImport } from './routes/_authenticated/exercises'
+import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
+import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
+import { Route as AuthenticatedPlansIndexRouteImport } from './routes/_authenticated/plans.index'
+import { Route as AuthenticatedPlansPlanIdRouteImport } from './routes/_authenticated/plans.$planId'
+import { Route as AuthenticatedTrainTrainingIdIndexRouteImport } from './routes/_authenticated/train.$trainingId.index'
+import { Route as AuthenticatedTrainTrainingIdExerciseExerciseIdRouteImport } from './routes/_authenticated/train.$trainingId.exercise.$exerciseId'
+import { Route as AuthenticatedTrainTrainingIdSupersetGroupIdRouteImport } from './routes/_authenticated/train.$trainingId.superset.$groupId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShareRoute = ShareRouteImport.update({
+  id: '/share',
+  path: '/share',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedExercisesRoute = AuthenticatedExercisesRouteImport.update({
+  id: '/exercises',
+  path: '/exercises',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHomeRoute = AuthenticatedHomeRouteImport.update({
+  id: '/home',
+  path: '/home',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStatsRoute = AuthenticatedStatsRouteImport.update({
+  id: '/stats',
+  path: '/stats',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPlansIndexRoute = AuthenticatedPlansIndexRouteImport.update({
+  id: '/plans/',
+  path: '/plans/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPlansPlanIdRoute =
+  AuthenticatedPlansPlanIdRouteImport.update({
+    id: '/plans/$planId',
+    path: '/plans/$planId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTrainTrainingIdIndexRoute =
+  AuthenticatedTrainTrainingIdIndexRouteImport.update({
+    id: '/train/$trainingId/',
+    path: '/train/$trainingId/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTrainTrainingIdExerciseExerciseIdRoute =
+  AuthenticatedTrainTrainingIdExerciseExerciseIdRouteImport.update({
+    id: '/train/$trainingId/exercise/$exerciseId',
+    path: '/train/$trainingId/exercise/$exerciseId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTrainTrainingIdSupersetGroupIdRoute =
+  AuthenticatedTrainTrainingIdSupersetGroupIdRouteImport.update({
+    id: '/train/$trainingId/superset/$groupId',
+    path: '/train/$trainingId/superset/$groupId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/share': typeof ShareRoute
+  '/exercises': typeof AuthenticatedExercisesRoute
+  '/home': typeof AuthenticatedHomeRoute
+  '/stats': typeof AuthenticatedStatsRoute
+  '/plans/$planId': typeof AuthenticatedPlansPlanIdRoute
+  '/plans/': typeof AuthenticatedPlansIndexRoute
+  '/train/$trainingId/': typeof AuthenticatedTrainTrainingIdIndexRoute
+  '/train/$trainingId/exercise/$exerciseId': typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
+  '/train/$trainingId/superset/$groupId': typeof AuthenticatedTrainTrainingIdSupersetGroupIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/share': typeof ShareRoute
+  '/exercises': typeof AuthenticatedExercisesRoute
+  '/home': typeof AuthenticatedHomeRoute
+  '/stats': typeof AuthenticatedStatsRoute
+  '/plans/$planId': typeof AuthenticatedPlansPlanIdRoute
+  '/plans': typeof AuthenticatedPlansIndexRoute
+  '/train/$trainingId': typeof AuthenticatedTrainTrainingIdIndexRoute
+  '/train/$trainingId/exercise/$exerciseId': typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
+  '/train/$trainingId/superset/$groupId': typeof AuthenticatedTrainTrainingIdSupersetGroupIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/share': typeof ShareRoute
+  '/_authenticated/exercises': typeof AuthenticatedExercisesRoute
+  '/_authenticated/home': typeof AuthenticatedHomeRoute
+  '/_authenticated/stats': typeof AuthenticatedStatsRoute
+  '/_authenticated/plans/$planId': typeof AuthenticatedPlansPlanIdRoute
+  '/_authenticated/plans/': typeof AuthenticatedPlansIndexRoute
+  '/_authenticated/train/$trainingId/': typeof AuthenticatedTrainTrainingIdIndexRoute
+  '/_authenticated/train/$trainingId/exercise/$exerciseId': typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
+  '/_authenticated/train/$trainingId/superset/$groupId': typeof AuthenticatedTrainTrainingIdSupersetGroupIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/share'
+    | '/exercises'
+    | '/home'
+    | '/stats'
+    | '/plans/$planId'
+    | '/plans/'
+    | '/train/$trainingId/'
+    | '/train/$trainingId/exercise/$exerciseId'
+    | '/train/$trainingId/superset/$groupId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/share'
+    | '/exercises'
+    | '/home'
+    | '/stats'
+    | '/plans/$planId'
+    | '/plans'
+    | '/train/$trainingId'
+    | '/train/$trainingId/exercise/$exerciseId'
+    | '/train/$trainingId/superset/$groupId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/share'
+    | '/_authenticated/exercises'
+    | '/_authenticated/home'
+    | '/_authenticated/stats'
+    | '/_authenticated/plans/$planId'
+    | '/_authenticated/plans/'
+    | '/_authenticated/train/$trainingId/'
+    | '/_authenticated/train/$trainingId/exercise/$exerciseId'
+    | '/_authenticated/train/$trainingId/superset/$groupId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ShareRoute: typeof ShareRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +186,119 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/share': {
+      id: '/share'
+      path: '/share'
+      fullPath: '/share'
+      preLoaderRoute: typeof ShareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/exercises': {
+      id: '/_authenticated/exercises'
+      path: '/exercises'
+      fullPath: '/exercises'
+      preLoaderRoute: typeof AuthenticatedExercisesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/home': {
+      id: '/_authenticated/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof AuthenticatedHomeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/stats': {
+      id: '/_authenticated/stats'
+      path: '/stats'
+      fullPath: '/stats'
+      preLoaderRoute: typeof AuthenticatedStatsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/plans/': {
+      id: '/_authenticated/plans/'
+      path: '/plans'
+      fullPath: '/plans/'
+      preLoaderRoute: typeof AuthenticatedPlansIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/plans/$planId': {
+      id: '/_authenticated/plans/$planId'
+      path: '/plans/$planId'
+      fullPath: '/plans/$planId'
+      preLoaderRoute: typeof AuthenticatedPlansPlanIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/train/$trainingId/': {
+      id: '/_authenticated/train/$trainingId/'
+      path: '/train/$trainingId'
+      fullPath: '/train/$trainingId/'
+      preLoaderRoute: typeof AuthenticatedTrainTrainingIdIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/train/$trainingId/exercise/$exerciseId': {
+      id: '/_authenticated/train/$trainingId/exercise/$exerciseId'
+      path: '/train/$trainingId/exercise/$exerciseId'
+      fullPath: '/train/$trainingId/exercise/$exerciseId'
+      preLoaderRoute: typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/train/$trainingId/superset/$groupId': {
+      id: '/_authenticated/train/$trainingId/superset/$groupId'
+      path: '/train/$trainingId/superset/$groupId'
+      fullPath: '/train/$trainingId/superset/$groupId'
+      preLoaderRoute: typeof AuthenticatedTrainTrainingIdSupersetGroupIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedExercisesRoute: typeof AuthenticatedExercisesRoute
+  AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
+  AuthenticatedStatsRoute: typeof AuthenticatedStatsRoute
+  AuthenticatedPlansPlanIdRoute: typeof AuthenticatedPlansPlanIdRoute
+  AuthenticatedPlansIndexRoute: typeof AuthenticatedPlansIndexRoute
+  AuthenticatedTrainTrainingIdIndexRoute: typeof AuthenticatedTrainTrainingIdIndexRoute
+  AuthenticatedTrainTrainingIdExerciseExerciseIdRoute: typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
+  AuthenticatedTrainTrainingIdSupersetGroupIdRoute: typeof AuthenticatedTrainTrainingIdSupersetGroupIdRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedExercisesRoute: AuthenticatedExercisesRoute,
+  AuthenticatedHomeRoute: AuthenticatedHomeRoute,
+  AuthenticatedStatsRoute: AuthenticatedStatsRoute,
+  AuthenticatedPlansPlanIdRoute: AuthenticatedPlansPlanIdRoute,
+  AuthenticatedPlansIndexRoute: AuthenticatedPlansIndexRoute,
+  AuthenticatedTrainTrainingIdIndexRoute:
+    AuthenticatedTrainTrainingIdIndexRoute,
+  AuthenticatedTrainTrainingIdExerciseExerciseIdRoute:
+    AuthenticatedTrainTrainingIdExerciseExerciseIdRoute,
+  AuthenticatedTrainTrainingIdSupersetGroupIdRoute:
+    AuthenticatedTrainTrainingIdSupersetGroupIdRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ShareRoute: ShareRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

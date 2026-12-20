@@ -28,3 +28,17 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Plan transfer
+- Keep the versioned JSON plan schema in a browser-safe module; export only names and targets, never account IDs or workout history.
+- Share immutable plan snapshots in the /share URL fragment, with links pointing to the published origin in editor previews; this avoids exposing private plan tables or requiring public reads.
+- Import through the authenticated SECURITY INVOKER import_training_plan database function; one transaction prevents partial plans and existing owner-only access rules remain in force.
+
+## Exercise value editing
+- Keep wheel selection in a reusable browser-safe component and stage set edits in the drawer until Done, so dismissing the picker never changes a set or writes workout data.
+
+## Plan ordering
+- Reorder visible blocks with the pure workout helper and persist contiguous positions through owner-scoped client updates; this keeps superset members together and uses the existing ordering in training and exports.
+
+## Superset logging
+- Group training selection before filtering and log paired exercises in one dedicated route with interleaved draft sets; save each completed set under its own exercise and set number so history remains compatible.

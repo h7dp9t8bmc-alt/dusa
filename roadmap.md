@@ -1,0 +1,12 @@
+# Plan sharing
+- [ ] Add share links containing a plan snapshot, without exposing workout history.
+- [ ] Add JSON-only import/export through copy-paste and files (updated request).
+- [ ] Verify signed-in import, shared-link preview, and downloaded JSON.
+
+# Set picker wheels
+- [ ] Replace set number controls with a tap-to-open bottom sheet.
+- [ ] Verify wheel selection, dismissal, and saved set values on mobile and desktop.
+
+# Superset training
+- [x] Show linked exercises together and open alternating sets in one screen.
+- [x] Add a set to both exercises and verify saved sets through the training screen.

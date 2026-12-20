@@ -1,0 +1,189 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Link2, Trash2, Unlink } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { createExercise, getPlan, keys, listExercises, type PlanExercise } from "@/lib/db";
+import { movePlanBlock, planBlocks } from "@/lib/workout";
+import { AppHeader, Screen } from "@/components/app/AppHeader";
+import { PlanExport } from "@/components/app/PlanTransfer";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
+
+export const Route = createFileRoute("/_authenticated/plans/$planId")({
+  head: () => ({ meta: [{ title: "Edit plan — RepLog" }, { name: "description", content: "Edit a training plan." }, { property: "og:title", content: "Edit plan — RepLog" }, { property: "og:description", content: "Edit a training plan." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  component: PlanEdit,
+});
+
+function PlanEdit() {
+  const { planId } = Route.useParams();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const plan = useQuery({ queryKey: keys.plan(planId), queryFn: () => getPlan(planId) });
+  const exercises = useQuery({ queryKey: keys.exercises, queryFn: listExercises });
+  const [newEx, setNewEx] = useState("");
+  const [supersetsOpen, setSupersetsOpen] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [savingSuperset, setSavingSuperset] = useState(false);
+  const [savingOrder, setSavingOrder] = useState(false);
+  const refresh = () => qc.invalidateQueries({ queryKey: keys.plan(planId) });
+  const run = async (p: PromiseLike<{ error: { message: string } | null }>) => { const { error } = await p; if (error) toast.error(error.message); refresh(); };
+
+  async function addExercise(id: string) {
+    const position = Math.max(-1, ...(plan.data?.items ?? []).map((item) => item.position)) + 1;
+    await run(supabase.from("plan_exercises").insert({ plan_id: planId, exercise_id: id, position }));
+  }
+  async function addNew() {
+    if (!newEx.trim()) return;
+    const ex = await createExercise(newEx.trim()).catch((e: Error) => { toast.error(e.message); return null; });
+    if (!ex) return;
+    setNewEx(""); qc.invalidateQueries({ queryKey: keys.exercises }); await addExercise(ex.id);
+  }
+  async function del() {
+    const { error } = await supabase.from("plans").delete().eq("id", planId);
+    if (error) { toast.error(error.message); return; }
+    qc.invalidateQueries({ queryKey: keys.plans }); navigate({ to: "/plans" });
+  }
+  const used = new Set(plan.data?.items.map((i) => i.exercise_id));
+  const blocks = planBlocks(plan.data?.items ?? []);
+  const available = (plan.data?.items ?? []).filter((item) => !item.superset_group);
+  async function move(index: number, direction: -1 | 1) {
+    if (!plan.data || savingOrder || savingSuperset) return;
+    const items = movePlanBlock(plan.data.items, index, direction);
+    if (items === plan.data.items) return;
+    setSavingOrder(true);
+    try {
+      const results = await Promise.all(items.map((item) => supabase.from("plan_exercises")
+        .update({ position: item.position }).eq("plan_id", planId).eq("id", item.id)));
+      const failed = results.find((result) => result.error);
+      if (failed?.error) throw new Error(failed.error.message);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not save exercise order.");
+    } finally {
+      await refresh();
+      setSavingOrder(false);
+    }
+  }
+  async function saveSuperset(group: string | null) {
+    if (savingSuperset) return;
+    const ids = group
+      ? (plan.data?.items ?? []).filter((item) => item.superset_group === group).map((item) => item.id)
+      : selected.filter((id) => available.some((item) => item.id === id));
+    if (ids.length !== 2) return;
+    setSavingSuperset(true);
+    try {
+      const { error } = await supabase.from("plan_exercises")
+        .update({ superset_group: group ? null : crypto.randomUUID() })
+        .eq("plan_id", planId).in("id", ids);
+      if (error) throw new Error(error.message);
+      await refresh();
+      setSelected([]);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update superset.");
+    } finally {
+      setSavingSuperset(false);
+    }
+  }
+  async function remove(i: PlanExercise) {
+    if (i.superset_group) {
+      const { error } = await supabase.from("plan_exercises").update({ superset_group: null }).eq("superset_group", i.superset_group);
+      if (error) { toast.error(error.message); return; }
+    }
+    await run(supabase.from("plan_exercises").delete().eq("id", i.id));
+  }
+  const card = (i: PlanExercise, tag?: string) => (
+    <div key={i.id} className="rounded-2xl bg-card p-4">
+      <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <span className="flex min-w-0 items-center gap-2">
+          {tag ? <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary font-display font-bold text-primary-foreground">{tag}</span> : null}
+          <span className="truncate text-lg font-semibold">{i.exercises?.name}</span>
+        </span>
+        <button aria-label="Remove" onClick={() => remove(i)} className="text-muted-foreground"><Trash2 className="h-5 w-5" /></button>
+      </div>
+      <div className="grid grid-cols-3 gap-2 text-center text-xs uppercase text-muted-foreground">
+        {(["target_sets", "target_reps", "target_weight"] as const).map((f) => (
+          <label key={f}>{f === "target_sets" ? "Sets" : f === "target_reps" ? "Reps" : "Kg"}
+            <input inputMode="decimal" defaultValue={String(i[f])} onBlur={(e) => { const n = Number(e.target.value.replace(",", ".")); if (!Number.isNaN(n)) run(supabase.from("plan_exercises").update(f === "target_sets" ? { target_sets: n } : f === "target_reps" ? { target_reps: n } : { target_weight: n }).eq("id", i.id)); }} className={num} />
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+  const num = "h-11 w-full rounded-lg bg-muted text-center font-display text-lg font-bold outline-hidden";
+
+  return (
+    <Screen>
+      <AppHeader title={plan.data?.plan.name ?? "Plan"} back={{ to: "/plans" }} right={<button aria-label="Delete plan" onClick={del} className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-destructive"><Trash2 className="h-5 w-5" /></button>} />
+      {plan.data ? <div className="mb-4 flex"><PlanExport plan={plan.data.plan} items={plan.data.items} /></div> : null}
+      <fieldset disabled={savingOrder} className="min-w-0">
+      <ul aria-label="Plan exercises" aria-busy={savingOrder} className="mb-6 flex flex-col gap-3">
+        {blocks.map((b, index) => {
+          const name = b.kind === "single" ? b.item.exercises?.name ?? "exercise" : `superset ${b.items.map((item) => item.exercises?.name).join(" and ")}`;
+          return (
+            <li key={b.kind === "single" ? b.item.id : b.group} className="flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-muted-foreground">{index + 1} / {blocks.length}</span>
+                <div className="flex gap-1">
+                  <Button variant="secondary" size="icon" className="h-11 w-11" aria-label={`Move ${name} up`} title="Move up" disabled={index === 0 || savingOrder || savingSuperset} onClick={() => move(index, -1)}><ArrowUp /></Button>
+                  <Button variant="secondary" size="icon" className="h-11 w-11" aria-label={`Move ${name} down`} title="Move down" disabled={index === blocks.length - 1 || savingOrder || savingSuperset} onClick={() => move(index, 1)}><ArrowDown /></Button>
+                </div>
+              </div>
+              {b.kind === "single" ? card(b.item) : (
+                <div className="rounded-3xl p-2 ring-2 ring-primary/60">
+                  <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2">
+                    <span className="font-display text-sm font-bold uppercase tracking-wider text-primary">Superset</span>
+                  </div>
+                  <div className="flex flex-col gap-2">{card(b.items[0], "A")}{card(b.items[1], "B")}</div>
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">Add exercise</h2>
+      <div className="mb-3 flex gap-2">
+        <input value={newEx} onChange={(e) => setNewEx(e.target.value)} placeholder="New exercise name" aria-label="New exercise name" className="h-12 min-w-0 flex-1 rounded-2xl border border-input bg-card px-4 outline-hidden" />
+        <button onClick={addNew} className="h-12 rounded-2xl bg-primary px-4 font-bold text-primary-foreground">Add</button>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {exercises.data?.filter((e) => !used.has(e.id)).map((e) => (
+          <button key={e.id} onClick={() => addExercise(e.id)} className="rounded-full bg-secondary px-4 py-2">+ {e.name}</button>
+        ))}
+      </div>
+      <Dialog open={supersetsOpen} onOpenChange={(open) => { setSupersetsOpen(open); if (!open) setSelected([]); }}>
+        <DialogTrigger asChild>
+          <Button variant="secondary" className="mt-6 h-14 w-full text-lg font-bold"><Link2 />Manage supersets</Button>
+        </DialogTrigger>
+        <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg">
+          <DialogTitle>Manage supersets</DialogTitle>
+          <DialogDescription className="sr-only">Link two exercises or unlink an existing superset.</DialogDescription>
+          <fieldset disabled={savingSuperset} className="space-y-2">
+            <legend className="mb-2 font-semibold">Link exercises ({selected.length}/2)</legend>
+            {available.map((item) => (
+              <label key={item.id} className="flex min-h-12 items-center gap-3 rounded-lg bg-secondary px-3 py-2">
+                <input type="checkbox" checked={selected.includes(item.id)} disabled={selected.length === 2 && !selected.includes(item.id)}
+                  onChange={(event) => setSelected((ids) => event.target.checked ? [...ids, item.id] : ids.filter((id) => id !== item.id))}
+                  className="h-5 w-5 shrink-0 accent-primary" />
+                <span className="min-w-0 break-words">{item.exercises?.name}</span>
+              </label>
+            ))}
+            {!available.length ? <p className="text-sm text-muted-foreground">No unlinked exercises.</p> : null}
+            <Button className="h-12 w-full" disabled={selected.length !== 2 || savingSuperset} onClick={() => saveSuperset(null)}><Link2 />Link selected exercises</Button>
+          </fieldset>
+          <section className="space-y-2 border-t border-border pt-4">
+            <h2 className="font-semibold">Linked pairs</h2>
+            {blocks.filter((block) => block.kind === "superset").map((block) => block.kind === "superset" ? (
+              <div key={block.group} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                <span className="min-w-0 break-words text-sm">{block.items[0].exercises?.name} + {block.items[1].exercises?.name}</span>
+                <Button variant="outline" disabled={savingSuperset} onClick={() => saveSuperset(block.group)}><Unlink />Unlink</Button>
+              </div>
+            ) : null)}
+            {!blocks.some((block) => block.kind === "superset") ? <p className="text-sm text-muted-foreground">No linked pairs.</p> : null}
+          </section>
+        </DialogContent>
+      </Dialog>
+      </fieldset>
+    </Screen>
+  );
+}

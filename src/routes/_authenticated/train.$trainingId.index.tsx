@@ -1,0 +1,227 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { Check, ChevronRight, Flag, Plus, Search, Zap } from "lucide-react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { createExercise, getPlan, getTraining, keys, listExercises, listPlans, listTrainingSets } from "@/lib/db";
+import { formatDateTime, planBlocks } from "@/lib/workout";
+import { AppHeader, BottomBar, Screen } from "@/components/app/AppHeader";
+import { Button } from "@/components/ui/button";
+
+export const Route = createFileRoute("/_authenticated/train/$trainingId/")({
+  validateSearch: (s: Record<string, unknown>): { choose?: boolean } =>
+    s["choose"] === true || s["choose"] === "true" ? { choose: true } : {},
+  head: () => ({
+    meta: [
+      { title: "Training — RepLog" },
+      { name: "description", content: "Choose exercises for your training." },
+      { property: "og:title", content: "Training — RepLog" },
+      { property: "og:description", content: "Choose exercises for your training." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: TrainingPage,
+});
+
+function TrainingPage() {
+  const { trainingId } = Route.useParams();
+  const { choose } = Route.useSearch();
+  const training = useQuery({ queryKey: keys.training(trainingId), queryFn: () => getTraining(trainingId) });
+
+  if (training.isLoading) return <Screen><AppHeader title="Training" back={{ to: "/home" }} /><p className="text-muted-foreground">Loading…</p></Screen>;
+  if (training.error || !training.data) return <Screen><AppHeader title="Training" back={{ to: "/home" }} /><p>Training not found.</p></Screen>;
+
+  return choose ? <ChoosePlan trainingId={trainingId} /> : <ExerciseSelect trainingId={trainingId} planId={training.data.plan_id} startedAt={training.data.started_at} />;
+}
+
+function ChoosePlan({ trainingId }: { trainingId: string }) {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const plans = useQuery({ queryKey: keys.plans, queryFn: listPlans });
+  const pick = useMutation({
+    mutationFn: async (planId: string | null) => {
+      const { error } = await supabase.from("trainings").update({ plan_id: planId }).eq("id", trainingId);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: keys.training(trainingId) });
+      navigate({ to: "/train/$trainingId", params: { trainingId }, replace: true });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  return (
+    <Screen>
+      <AppHeader title="New training" back={{ to: "/home" }} />
+      <button
+        onClick={() => pick.mutate(null)}
+        className="mb-6 flex w-full items-center gap-4 rounded-3xl bg-primary p-5 text-left text-primary-foreground"
+      >
+        <Zap className="h-8 w-8 shrink-0" />
+        <div>
+          <div className="font-display text-3xl font-extrabold uppercase">Free training</div>
+          <div className="text-sm opacity-80">Pick exercises as you go</div>
+        </div>
+      </button>
+      <h2 className="mb-3 text-xl font-bold uppercase text-muted-foreground">Or choose a plan</h2>
+      {plans.data?.length === 0 ? (
+        <p className="rounded-2xl bg-card p-4 text-muted-foreground">No plans yet. Create one under Plan training.</p>
+      ) : null}
+      <ul className="flex flex-col gap-3">
+        {plans.data?.map((p) => (
+          <li key={p.id}>
+            <button
+              onClick={() => pick.mutate(p.id)}
+              className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-card p-4 text-left"
+            >
+              <span className="truncate font-display text-2xl font-bold uppercase">{p.name}</span>
+              <ChevronRight className="h-6 w-6 shrink-0 text-muted-foreground" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Screen>
+  );
+}
+
+function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string; planId: string | null; startedAt: string }) {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [q, setQ] = useState("");
+  const exercises = useQuery({ queryKey: keys.exercises, queryFn: listExercises });
+  const plan = useQuery({ queryKey: keys.plan(planId ?? ""), queryFn: () => getPlan(planId ?? ""), enabled: !!planId });
+  const sets = useQuery({ queryKey: keys.trainingSets(trainingId), queryFn: () => listTrainingSets(trainingId) });
+
+  const doneCount = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const s of sets.data ?? []) m.set(s.exercise_id, (m.get(s.exercise_id) ?? 0) + 1);
+    return m;
+  }, [sets.data]);
+
+  const planIds = new Set(plan.data?.items.map((i) => i.exercise_id));
+  const filter = (name: string) => name.toLowerCase().includes(q.trim().toLowerCase());
+  const others = (exercises.data ?? []).filter((e) => !planIds.has(e.id) && filter(e.name));
+  const planItems = planBlocks(plan.data?.items ?? []).filter((block) => block.kind === "single"
+    ? filter(block.item.exercises?.name ?? "") : block.items.some((item) => filter(item.exercises?.name ?? "")));
+
+  const add = useMutation({
+    mutationFn: (name: string) => createExercise(name),
+    onSuccess: (ex) => {
+      qc.invalidateQueries({ queryKey: keys.exercises });
+      setQ("");
+      navigate({ to: "/train/$trainingId/exercise/$exerciseId", params: { trainingId, exerciseId: ex.id } });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const finish = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("trainings").update({ finished_at: new Date().toISOString() }).eq("id", trainingId);
+      if (error) throw new Error(error.message);
+    },
+    onSuccess: () => {
+      qc.invalidateQueries();
+      toast.success("Training finished. Great work!");
+      navigate({ to: "/home", replace: true });
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
+  const exactExists = (exercises.data ?? []).some((e) => e.name.toLowerCase() === q.trim().toLowerCase());
+
+  const row = (id: string, name: string, sub?: string) => {
+    const n = doneCount.get(id) ?? 0;
+    return (
+      <li key={id}>
+        <button
+          onClick={() => navigate({ to: "/train/$trainingId/exercise/$exerciseId", params: { trainingId, exerciseId: id } })}
+          className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-4 text-left ${n ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"}`}
+        >
+          <div className="min-w-0">
+            <div className="truncate text-lg font-semibold">{name}</div>
+            {sub ? <div className="text-sm text-muted-foreground">{sub}</div> : null}
+          </div>
+          {n ? (
+            <span className="flex items-center gap-1 text-sm font-bold text-primary"><Check className="h-5 w-5" />{n} sets</span>
+          ) : (
+            <ChevronRight className="h-6 w-6 text-muted-foreground" />
+          )}
+        </button>
+      </li>
+    );
+  };
+
+  return (
+    <Screen>
+      <AppHeader title={plan.data?.plan.name ?? "Free training"} back={{ to: "/home" }} />
+      <p className="mb-4 text-sm text-muted-foreground">Started {formatDateTime(startedAt)}</p>
+      {planItems.length ? (
+        <>
+          <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">From plan</h2>
+          <ul className="mb-6 flex flex-col gap-2">
+            {planItems.map((block) => {
+              if (block.kind === "single") {
+                const i = block.item;
+                return row(i.exercise_id, i.exercises?.name ?? "", `${i.target_sets} × ${i.target_reps} @ ${i.target_weight} kg`);
+              }
+              const counts = block.items.map((item) => doneCount.get(item.exercise_id) ?? 0);
+              const complete = block.items.every((item, index) => (counts[index] ?? 0) >= item.target_sets);
+              return <li key={block.group}>
+                <Button variant="ghost" onClick={() => navigate({ to: "/train/$trainingId/superset/$groupId", params: { trainingId, groupId: block.group } })}
+                  className={`h-auto w-full justify-between gap-3 whitespace-normal rounded-lg p-4 text-left ${complete ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"}`}>
+                  <div className="min-w-0 flex-1">
+                    <p className="mb-2 text-xs font-bold uppercase text-primary">Superset</p>
+                    {block.items.map((item, index) => <div key={item.id} className={index ? "mt-3" : ""}>
+                      <p className="break-words text-lg font-semibold">{index === 0 ? "A" : "B"} · {item.exercises?.name}</p>
+                      <p className="text-sm text-muted-foreground">{item.target_sets} × {item.target_reps} @ {item.target_weight} kg · {counts[index]} done</p>
+                    </div>)}
+                  </div>
+                  {complete ? <Check className="h-6 w-6 shrink-0 text-primary" /> : <ChevronRight className="h-6 w-6 shrink-0 text-muted-foreground" />}
+                </Button>
+              </li>;
+            })}
+          </ul>
+        </>
+      ) : null}
+
+      <div className="relative mb-4">
+        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search or add exercise"
+          aria-label="Search or add exercise"
+          className="h-14 w-full rounded-2xl border border-input bg-card pl-12 pr-4 text-lg outline-hidden focus:ring-2 focus:ring-ring"
+        />
+      </div>
+      {q.trim() && !exactExists ? (
+        <button
+          onClick={() => add.mutate(q.trim())}
+          disabled={add.isPending}
+          className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-dashed border-primary p-4 text-left text-primary"
+        >
+          <Plus className="h-6 w-6 shrink-0" />
+          <span className="truncate text-lg font-semibold">Add new exercise “{q.trim()}”</span>
+        </button>
+      ) : null}
+
+      <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">{planItems.length ? "Other exercises" : "Exercises"}</h2>
+      {exercises.data && exercises.data.length === 0 && !q ? (
+        <p className="rounded-2xl bg-card p-4 text-muted-foreground">No exercises yet. Type a name above to add your first one.</p>
+      ) : null}
+      <ul className="flex flex-col gap-2">{others.map((e) => row(e.id, e.name))}</ul>
+
+      <BottomBar>
+        <button
+          onClick={() => finish.mutate()}
+          disabled={finish.isPending}
+          className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-accent text-lg font-bold uppercase tracking-wide text-accent-foreground disabled:opacity-60"
+        >
+          <Flag className="h-5 w-5" /> Training finished
+        </button>
+      </BottomBar>
+    </Screen>
+  );
+}

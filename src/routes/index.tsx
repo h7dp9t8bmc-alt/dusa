@@ -1,23 +1,54 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { Dumbbell } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "RepLog — Workout tracker" },
+      { name: "description", content: "Track workouts, plan trainings and see your progress on your phone." },
+      { property: "og:title", content: "RepLog — Workout tracker" },
+      { property: "og:description", content: "Track workouts, plan trainings and see your progress on your phone." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const navigate = useNavigate();
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate({ to: "/home", replace: true });
+    });
+  }, [navigate]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-between px-6 py-10">
+      <div className="flex items-center gap-2 text-primary">
+        <Dumbbell className="h-7 w-7" />
+        <span className="font-display text-2xl font-bold uppercase tracking-wider">RepLog</span>
+      </div>
+      <div>
+        <h1 className="font-display text-6xl font-extrabold uppercase leading-[0.9]">
+          Lift.
+          <br />
+          Log.
+          <br />
+          <span className="text-primary">Progress.</span>
+        </h1>
+        <p className="mt-5 text-lg text-muted-foreground">
+          Your workouts, plans and stats in your pocket. Built for one-handed use between sets.
+        </p>
+      </div>
+      <Link
+        to="/auth"
+        className="flex h-14 items-center justify-center rounded-2xl bg-primary text-lg font-bold uppercase tracking-wide text-primary-foreground shadow-[var(--shadow-glow)]"
+      >
+        Get started
+      </Link>
+    </main>
   );
 }
