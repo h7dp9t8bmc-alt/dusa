@@ -1,8 +1,14 @@
-// Epley estimate: weight × (1 + reps / 30). One rep is the lifted weight itself.
+// Percent of the 1RM that can be lifted for 1–20 reps. Reps 1–15 come from the owner's
+// textbook; 16–20 continue its steps of 2–3 points.
+export const REP_PERCENTS = [100, 96, 92, 89, 86, 84, 81, 79, 76, 74, 71, 68, 66, 63, 60, 57, 55, 52, 50, 47] as const;
+
+export const REP_TABLE_MAX = REP_PERCENTS.length;
+
+/** Unrounded 1RM: the lifted weight divided by the table's share for that rep count. */
 function estimate(weight: number, reps: number): number | null {
-  if (!Number.isFinite(weight) || !Number.isFinite(reps) || weight <= 0 || reps < 1) return null;
-  const whole = Math.floor(reps);
-  return whole === 1 ? weight : weight * (1 + whole / 30);
+  if (!Number.isFinite(weight) || !Number.isFinite(reps) || weight <= 0) return null;
+  const percent = REP_PERCENTS[Math.floor(reps) - 1];
+  return percent === undefined ? null : (weight * 100) / percent;
 }
 
 export function oneRepMax(weight: number, reps: number): number | null {
@@ -10,24 +16,14 @@ export function oneRepMax(weight: number, reps: number): number | null {
   return max === null ? null : Math.round(max * 10) / 10;
 }
 
-/** Share of the 1RM that can be lifted for this many reps: the same formula, reversed. */
-export function repShare(reps: number): number {
-  return reps <= 1 ? 1 : 1 / (1 + reps / 30);
-}
-
-export const REP_TABLE_MAX = 20;
-
 export type RepRow = { reps: number; percent: number; weight: number | null };
 
 /** Reps 1–20 with their percent of the 1RM and, once a lift is entered, the weight in 0.5 kg steps. */
 export function repTable(weight: number, reps: number): RepRow[] {
   const max = estimate(weight, reps);
-  return Array.from({ length: REP_TABLE_MAX }, (_, i) => {
-    const share = repShare(i + 1);
-    return {
-      reps: i + 1,
-      percent: Math.round(share * 100),
-      weight: max === null ? null : Math.round(max * share * 2) / 2,
-    };
-  });
+  return REP_PERCENTS.map((percent, i) => ({
+    reps: i + 1,
+    percent,
+    weight: max === null ? null : Math.round((max * percent) / 100 * 2) / 2,
+  }));
 }
