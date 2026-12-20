@@ -10,3 +10,6 @@
 # Superset training
 - [x] Show linked exercises together and open alternating sets in one screen.
 - [x] Add a set to both exercises and verify saved sets through the training screen.
+
+# Sign-in screen
+- [x] Add an eye button to the password field that shows or hides the password.

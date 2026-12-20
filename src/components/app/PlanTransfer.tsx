@@ -33,8 +33,8 @@ export function PlanExport({ plan, items }: { plan: Plan; items: PlanExercise[] 
     try {
       const document = planDocument(plan, items);
       setJson(serializePlan(document));
-      const origin = window.location.hostname.includes("lovable.app") && window.location.hostname.startsWith("id-preview")
-        ? "https://replogabc.lovable.app" : window.location.origin;
+      // Not published yet: links use the current address. Point editor previews at the published address once there is one.
+      const origin = window.location.origin;
       try { setLink(sharePlanUrl(document, origin)); setLinkError(""); }
       catch (error) { setLink(""); setLinkError(error instanceof Error ? error.message : "Use the JSON export for this plan."); }
       setOpen(true);

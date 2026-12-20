@@ -31,7 +31,7 @@ use the editor.
 
 ## Plan transfer
 - Keep the versioned JSON plan schema in a browser-safe module; export only names and targets, never account IDs or workout history.
-- Share immutable plan snapshots in the /share URL fragment, with links pointing to the published origin in editor previews; this avoids exposing private plan tables or requiring public reads.
+- Share immutable plan snapshots in the /share URL fragment, with links pointing to this project's own published origin in editor previews once it is published, never to another project's address; this avoids exposing private plan tables or requiring public reads.
 - Import through the authenticated SECURITY INVOKER import_training_plan database function; one transaction prevents partial plans and existing owner-only access rules remain in force.
 
 ## Exercise value editing
