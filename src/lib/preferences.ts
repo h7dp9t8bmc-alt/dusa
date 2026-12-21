@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-export const widgetIds = ["start", "plans", "stats", "calculator"] as const;
+export const widgetIds = ["start", "plans", "stats", "calculator", "health"] as const;
 export type WidgetId = typeof widgetIds[number];
-export const widgetNames: Record<WidgetId, string> = { start: "Start training", plans: "Plan training", stats: "Statistics", calculator: "1RM calculator" };
+export const widgetNames: Record<WidgetId, string> = { start: "Start training", plans: "Plan training", stats: "Statistics", calculator: "1RM calculator", health: "Health data" };
 export const preferencesSchema = z.object({
   language: z.enum(["en", "de"]).catch("en"),
   accent: z.enum(["lime", "blue", "violet", "orange"]).catch("lime"),
@@ -13,6 +13,7 @@ export type Widget = Preferences["home_layout"][number];
 export const defaultLayout: Widget[] = [
   { id: "start", size: "large", visible: true }, { id: "plans", size: "small", visible: true },
   { id: "stats", size: "small", visible: true }, { id: "calculator", size: "wide", visible: true },
+  { id: "health", size: "wide", visible: true },
 ];
 export function normalizePreferences(value: unknown): Preferences {
   const p = preferencesSchema.parse(value ?? {});

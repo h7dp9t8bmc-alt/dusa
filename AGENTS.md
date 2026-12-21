@@ -45,5 +45,8 @@ use the editor.
 
 ## Personalization and languages
 - Keep account preferences in the owner-only user_settings table; use PreferencesProvider and the translation dictionary for interface text, so language, color and layout follow the account without device-storage copies.
-- Keep the default four home widgets in the preferences helper and normalize missing widgets once; preserve hidden widgets so users can restore them.
+- Keep the default home widgets in the preferences helper and normalize missing widgets once; preserve hidden widgets so users can restore them.
 - Keep legal drafts explicitly provisional and bilingual until the operator supplies and reviews complete legal notices; never present draft gaps as confirmed legal or provider facts.
+
+## Health data
+- Keep health entries in the owner-only health_profiles table (one row per account) and validate them with the browser-safe health helper; never include them in plan exports, share links or device storage, because they are specially protected data.

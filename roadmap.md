@@ -11,3 +11,10 @@
 
 # Waiting for the owner
 - [ ] Complete and review the draft legal notices before public launch: real operator/contact/address, legal bases, retention periods and provider details.
+
+# Health data
+- [x] Health data tile on home with body weight, diagnoses and complaints.
+
+# Later (asked for the future)
+- [ ] Connect with the iPhone Health app and the Android equivalent (needs a phone app).
+- [ ] Let an AI adapt the training plan to the entered health data.

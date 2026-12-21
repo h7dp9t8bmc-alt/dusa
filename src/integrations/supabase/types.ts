@@ -36,6 +36,31 @@ export type Database = {
         }
         Relationships: []
       }
+      health_profiles: {
+        Row: {
+          complaints: string
+          diagnoses: string
+          updated_at: string
+          user_id: string
+          weight_kg: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          complaints?: string
+          diagnoses?: string
+          updated_at?: string
+          user_id?: string
+          weight_kg?: number | null
+        }
+        Update: {
+          complaints?: string
+          diagnoses?: string
+          updated_at?: string
+          user_id?: string
+          weight_kg?: number | null
+        }
+        Relationships: []
+      }
       plan_exercises: {
         Row: {
           exercise_id: string

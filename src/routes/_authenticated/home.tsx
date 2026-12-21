@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, ClipboardList, Play, RotateCcw } from "lucide-react";
+import { BarChart3, ClipboardList, HeartPulse, Play, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { AppMenu } from "@/components/app/AppMenu";
 import { LayoutEditor } from "@/components/app/LayoutEditor";
@@ -71,10 +71,10 @@ function Home() {
         {preferences.home_layout.filter((w) => w.visible).map((w) => <div key={w.id} data-widget={w.id} data-testid={`widget-${w.id}`}
           className={`min-w-0 ${w.size === "small" ? "col-span-1" : "col-span-2"} ${w.size === "large" && w.id === "calculator" ? "min-h-96" : ""}`}>
           {w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : <button
-            onClick={() => w.id === "start" ? start.mutate() : navigate({ to: w.id === "plans" ? "/plans" : "/stats" })}
+            onClick={() => w.id === "start" ? start.mutate() : navigate({ to: w.id === "plans" ? "/plans" : w.id === "health" ? "/health" : "/stats" })}
             disabled={w.id === "start" && start.isPending}
             className={`flex w-full flex-col justify-between rounded-3xl p-5 text-left active:scale-[0.98] disabled:opacity-70 ${w.size === "large" ? "h-48" : w.size === "wide" ? "h-32" : "h-36"} ${w.id === "start" ? "bg-primary text-primary-foreground shadow-[var(--shadow-glow)]" : "bg-card"}`}>
-            {w.id === "start" ? <Play className="h-9 w-9 fill-current" /> : w.id === "plans" ? <ClipboardList className="h-8 w-8 text-accent" /> : <BarChart3 className="h-8 w-8 text-chart-3" />}
+            {w.id === "start" ? <Play className="h-9 w-9 fill-current" /> : w.id === "plans" ? <ClipboardList className="h-8 w-8 text-accent" /> : w.id === "health" ? <HeartPulse className="h-8 w-8 text-primary" /> : <BarChart3 className="h-8 w-8 text-chart-3" />}
             <span className={`w-full break-words font-display font-bold uppercase leading-tight ${w.size === "large" ? "text-4xl" : "text-xl"}`}>{t(w.id === "start" && start.isPending ? t("Starting…") : widgetNames[w.id])}</span>
           </button>}
         </div>)}
