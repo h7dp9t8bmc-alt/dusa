@@ -110,7 +110,7 @@ export async function exerciseHistory(exerciseId: string) {
   return check(
     await supabase
       .from("training_sets")
-      .select("id,training_id,exercise_id,set_number,reps,weight,completed_at,duration_minutes")
+      .select("id,training_id,exercise_id,set_number,reps,weight,completed_at,duration_minutes,distance_km,avg_heart_rate,avg_watts,cardio_zone")
       .eq("exercise_id", exerciseId)
       .order("completed_at", { ascending: false })
       .limit(100),

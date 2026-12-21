@@ -13,6 +13,7 @@ import { SetPicker } from "@/components/app/SetPicker";
 import { useCycleWeek } from "@/components/app/CycleBanner";
 import { deloadDraft } from "@/lib/cycles";
 import { cardioEntry, exerciseLabel, parseMinutes } from "@/lib/exercise-catalog";
+import { cardioAverage, cardioFields, cardioZone, cardioZones, parseDistance, parseHeartRate, parseWatts } from "@/lib/cardio";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/exercise/$exerciseId")({
   head: () => ({ meta: [{ title: "Exercise — RepLog" }, { name: "description", content: "Log your sets." }, { property: "og:title", content: "Exercise — RepLog" }, { property: "og:description", content: "Log your sets." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -76,7 +77,7 @@ function ExercisePage() {
 
   if (timed) {
     if (!history.data || training.isLoading || (planId && plan.isLoading)) return <Screen><p>{t("Loading…")}</p></Screen>;
-    return <TimedExercise key={`${trainingId}-${exerciseId}`} trainingId={trainingId} exerciseId={exerciseId} name={exerciseLabel(name, preferences.language)} plannedMinutes={Number(planned?.duration_minutes ?? 5)} history={history.data} />;
+    return <TimedExercise key={`${trainingId}-${exerciseId}`} trainingId={trainingId} exerciseId={exerciseId} name={exerciseLabel(name, preferences.language)} catalogName={name} plannedMinutes={Number(planned?.duration_minutes ?? 5)} history={history.data} />;
   }
 
   return (
@@ -127,24 +128,59 @@ function ExercisePage() {
   );
 }
 
-function TimedExercise({ trainingId, exerciseId, name, plannedMinutes, history }: {
-  trainingId: string; exerciseId: string; name: string; plannedMinutes: number;
-  history: { id: string; training_id: string; duration_minutes: number | null; completed_at: string }[];
+type TimedRow = {
+  id: string; training_id: string; duration_minutes: number | null; completed_at: string;
+  distance_km: number | null; avg_heart_rate: number | null; avg_watts: number | null; cardio_zone: string | null;
+};
+
+function TimedExercise({ trainingId, exerciseId, name, catalogName, plannedMinutes, history }: {
+  trainingId: string; exerciseId: string; name: string; catalogName: string; plannedMinutes: number; history: TimedRow[];
 }) {
-  const { t } = usePreferences();
+  const { t, preferences } = usePreferences();
   const qc = useQueryClient();
   const navigate = useNavigate();
+  const fields = cardioFields(catalogName);
   const current = history.find((row) => row.training_id === trainingId && row.duration_minutes !== null);
   const previous = history.find((row) => row.training_id !== trainingId && row.duration_minutes !== null);
+  const text = (value: number | null | undefined) => (value === null || value === undefined ? "" : String(Number(value)));
   const [minutes, setMinutes] = useState(String(current?.duration_minutes ?? plannedMinutes));
+  const [distance, setDistance] = useState(text(current?.distance_km));
+  const [heartRate, setHeartRate] = useState(text(current?.avg_heart_rate));
+  const [power, setPower] = useState(text(current?.avg_watts));
+  const [zone, setZone] = useState<string | null>(current?.cardio_zone ?? null);
+  const [more, setMore] = useState(!!(current?.avg_heart_rate || current?.avg_watts || current?.cardio_zone));
   const [busy, setBusy] = useState(false);
   const duration = parseMinutes(minutes);
+  const km = fields.metric ? parseDistance(distance) : undefined;
+  const bpm = parseHeartRate(heartRate);
+  const watts = fields.watts ? parseWatts(power) : undefined;
+  const invalid = duration === null || km === null || bpm === null || watts === null;
+  const num = (value: number) => value.toLocaleString(preferences.language === "de" ? "de-DE" : "en-US", { maximumFractionDigits: 2 });
+  const averageText = (min: number, dist: number) => {
+    const average = cardioAverage(min, dist);
+    if (!average) return null;
+    return fields.metric === "pace" ? `Ø ${average.pace} min/km · ${num(average.kmh)} km/h` : `Ø ${num(average.kmh)} km/h`;
+  };
+  const average = duration && km ? averageText(duration, km) : null;
+  const summary = (row: TimedRow) => [
+    `${num(Number(row.duration_minutes))} min`,
+    row.distance_km ? `${num(Number(row.distance_km))} km` : null,
+    row.distance_km ? averageText(Number(row.duration_minutes), Number(row.distance_km)) : null,
+    cardioZone(row.cardio_zone) ? t(cardioZone(row.cardio_zone)?.label ?? "") : null,
+    row.avg_heart_rate ? `${row.avg_heart_rate} bpm` : null,
+    row.avg_watts ? `${row.avg_watts} W` : null,
+  ].filter(Boolean).join(" · ");
+  const locked = !!current || busy;
+  const inputClass = "mt-2 h-14 w-full rounded-xl bg-secondary px-4 font-display text-2xl font-bold disabled:opacity-70";
   async function toggle() {
-    if (busy || (!current && duration === null)) return;
+    if (busy || (!current && invalid)) return;
     setBusy(true);
     try {
       const result = current ? await supabase.from("training_sets").delete().eq("id", current.id)
-        : await supabase.from("training_sets").insert({ training_id: trainingId, exercise_id: exerciseId, set_number: 1, reps: 0, weight: 0, duration_minutes: duration });
+        : await supabase.from("training_sets").insert({
+          training_id: trainingId, exercise_id: exerciseId, set_number: 1, reps: 0, weight: 0, duration_minutes: duration,
+          distance_km: km ?? null, avg_heart_rate: bpm ?? null, avg_watts: watts ?? null, cardio_zone: zone,
+        });
       if (result.error) throw new Error(result.error.message);
       await Promise.all([qc.invalidateQueries({ queryKey: keys.exerciseHistory(exerciseId) }), qc.invalidateQueries({ queryKey: keys.trainingSets(trainingId) }), qc.invalidateQueries({ queryKey: keys.stats })]);
     } catch { toast.error(t("Could not save duration.")); }
@@ -152,16 +188,48 @@ function TimedExercise({ trainingId, exerciseId, name, plannedMinutes, history }
   }
   return <Screen>
     <AppHeader title={name} back={{ to: "/train/$trainingId", params: { trainingId } }} />
-    <section className="mb-5 rounded-2xl bg-card p-4">
+    <section aria-label={t("Last time")} className="mb-5 rounded-2xl bg-card p-4">
       <h2 className="mb-2 text-sm font-bold uppercase text-muted-foreground">{t("Last time")}</h2>
-      {previous ? <p>{previous.duration_minutes} min · {formatDateTime(previous.completed_at)}</p> : <p className="text-muted-foreground">{t("First time doing this exercise.")}</p>}
+      {previous ? <><p className="font-semibold">{summary(previous)}</p><p className="text-xs text-muted-foreground">{formatDateTime(previous.completed_at)}</p></> : <p className="text-muted-foreground">{t("First time doing this exercise.")}</p>}
     </section>
     <section className={`rounded-2xl p-4 ${current ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"}`}>
+      <p className="mb-4 text-sm text-muted-foreground">{t("Only the time is required. Everything else is optional.")}</p>
       <label className="block font-semibold">{t("Duration (minutes)")}
-        <input inputMode="decimal" value={minutes} disabled={!!current || busy} onChange={(e) => setMinutes(e.target.value)} className="mt-3 h-16 w-full rounded-xl bg-secondary px-4 font-display text-2xl font-bold" />
+        <input inputMode="decimal" value={minutes} disabled={locked} onChange={(e) => setMinutes(e.target.value)} className={inputClass} />
       </label>
       {duration === null ? <p role="alert" className="mt-2 text-sm text-destructive">{t("Enter a duration greater than 0 and up to 600 minutes.")}</p> : null}
-      <Button disabled={busy || (!current && duration === null)} onClick={toggle} className="mt-4 h-12 w-full"><Check />{current ? t("Undo") : t("Cardio done")}</Button>
+      {fields.metric ? <>
+        <label className="mt-4 block font-semibold">{t("Distance (km), optional")}
+          <input inputMode="decimal" value={distance} disabled={locked} onChange={(e) => setDistance(e.target.value)} className={inputClass} />
+        </label>
+        {km === null ? <p role="alert" className="mt-2 text-sm text-destructive">{t("Enter a distance greater than 0 and up to 1000 km.")}</p> : null}
+        <p role="status" aria-label={t("Average")} className="mt-3 rounded-xl bg-muted px-4 py-3 text-sm">
+          {average ? <><span className="text-muted-foreground">{t("Average")}: </span><span className="font-display text-lg font-bold">{average}</span></>
+            : <span className="text-muted-foreground">{t("Enter the distance and the app works out your average.")}</span>}
+        </p>
+      </> : null}
+      <details open={more} onToggle={(e) => setMore(e.currentTarget.open)} className="mt-4 rounded-xl border border-border px-4 py-3">
+        <summary className="cursor-pointer font-semibold">{t("More values (optional)")}</summary>
+        <fieldset disabled={locked} className="mt-4">
+          <legend className="font-semibold">{t("Training zone")}</legend>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {cardioZones.map((item) => <Button key={item.id} type="button" variant={zone === item.id ? "default" : "secondary"} aria-pressed={zone === item.id}
+              aria-label={`${t(item.label)} – ${t(item.name)}`} onClick={() => setZone(zone === item.id ? null : item.id)} className="h-12 font-bold">{t(item.label)}</Button>)}
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">{cardioZone(zone) ? `${t(cardioZone(zone)?.name ?? "")}: ${t(cardioZone(zone)?.hint ?? "")}` : t("Tap a zone if you train by zones. Tap again to clear it.")}</p>
+        </fieldset>
+        <label className="mt-4 block font-semibold">{t("Average heart rate (bpm)")}
+          <input inputMode="numeric" value={heartRate} disabled={locked} onChange={(e) => setHeartRate(e.target.value)} className={inputClass} />
+        </label>
+        {bpm === null ? <p role="alert" className="mt-2 text-sm text-destructive">{t("Enter a heart rate between 30 and 250.")}</p> : null}
+        {fields.watts ? <>
+          <label className="mt-4 block font-semibold">{t("Average power (watts)")}
+            <input inputMode="numeric" value={power} disabled={locked} onChange={(e) => setPower(e.target.value)} className={inputClass} />
+          </label>
+          {watts === null ? <p role="alert" className="mt-2 text-sm text-destructive">{t("Enter a power between 1 and 2500 watts.")}</p> : null}
+        </> : null}
+      </details>
+      <Button disabled={busy || (!current && invalid)} onClick={toggle} className="mt-4 h-12 w-full"><Check />{current ? t("Undo") : t("Cardio done")}</Button>
     </section>
     <BottomBar><Button className="h-14 flex-1" onClick={() => navigate({ to: "/train/$trainingId", params: { trainingId } })}>{t("Exercise done")}</Button></BottomBar>
   </Screen>;

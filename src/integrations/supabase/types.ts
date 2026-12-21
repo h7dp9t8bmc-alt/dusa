@@ -243,7 +243,11 @@ export type Database = {
       }
       training_sets: {
         Row: {
+          avg_heart_rate: number | null
+          avg_watts: number | null
+          cardio_zone: string | null
           completed_at: string
+          distance_km: number | null
           duration_minutes: number | null
           exercise_id: string
           id: string
@@ -255,7 +259,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avg_heart_rate?: number | null
+          avg_watts?: number | null
+          cardio_zone?: string | null
           completed_at?: string
+          distance_km?: number | null
           duration_minutes?: number | null
           exercise_id: string
           id?: string
@@ -266,7 +274,11 @@ export type Database = {
           weight?: number
         }
         Update: {
+          avg_heart_rate?: number | null
+          avg_watts?: number | null
+          cardio_zone?: string | null
           completed_at?: string
+          distance_km?: number | null
           duration_minutes?: number | null
           exercise_id?: string
           id?: string

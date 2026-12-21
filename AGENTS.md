@@ -37,6 +37,7 @@ use the editor.
 ## Exercise value editing
 - Keep wheel selection in a reusable browser-safe component and stage set edits in the drawer until Done, so dismissing the picker never changes a set or writes workout data.
 - Keep cardio duration in the nullable duration_minutes field on plan_exercises and training_sets, with zero reps/weight in timed logs; this preserves plan ordering and transfer without applying strength or deload rules to cardio.
+- Keep optional cardio values (distance, heart rate, watts, zone) in nullable training_sets columns and derive averages in the pure cardio helper instead of storing them; only the time stays required, so simple logging never depends on expert values.
 
 ## Plan ordering
 - Reorder visible blocks with the pure workout helper and persist contiguous positions through owner-scoped client updates; this keeps superset members together and uses the existing ordering in training and exports.

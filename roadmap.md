@@ -75,3 +75,6 @@
 # Cardio training selection
 - [x] Add Cardiotraining below Lower body with 12 equipment options, 20 free/outdoor activities and minutes, preserving warm-up/cool-down.
 - [x] Test categories, timed recognition and transfer: 118 tests passed; adding, reloading, export and training with both categories checked in a separate test plan, German/English and phone width; test data removed.
+
+# Cardio values
+- [x] Log optional distance (with average), training zone, heart rate and watts for cardio; only time required: 122 tests passed, checked in the running app on desktop and phone, test data removed.
