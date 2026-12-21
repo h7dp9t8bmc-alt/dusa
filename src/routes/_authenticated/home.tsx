@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AppMenu } from "@/components/app/AppMenu";
 import { LayoutEditor } from "@/components/app/LayoutEditor";
 import { usePreferences } from "@/components/app/PreferencesProvider";
-import { widgetNames } from "@/lib/preferences";
+import { widgetIds, widgetNames } from "@/lib/preferences";
 import { toast } from "sonner";
 import { getOpenTraining, keys, startTraining } from "@/lib/db";
 import { formatDateTime } from "@/lib/workout";
@@ -68,7 +68,7 @@ function Home() {
       ) : null}
 
       <div className="grid grid-cols-2 gap-4" role="region" aria-label={t("Home widgets")}>
-        {preferences.home_layout.filter((w) => w.visible).map((w) => <div key={w.id} data-widget={w.id} data-testid={`widget-${w.id}`}
+        {preferences.home_layout.filter((w) => w.visible && widgetIds.includes(w.id)).map((w) => <div key={w.id} data-widget={w.id} data-testid={`widget-${w.id}`}
           className={`min-w-0 ${w.size === "small" ? "col-span-1" : "col-span-2"} ${w.size === "large" && w.id === "calculator" ? "min-h-96" : ""}`}>
           {w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : <button
             onClick={() => w.id === "start" ? start.mutate() : navigate({ to: w.id === "plans" ? "/plans" : w.id === "health" ? "/health" : "/stats" })}
