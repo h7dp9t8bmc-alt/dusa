@@ -3,9 +3,10 @@ import { z } from "zod";
 export const widgetIds = ["start", "calendar", "plans", "stats", "calculator", "health"] as const;
 export type WidgetId = typeof widgetIds[number];
 export const widgetNames: Record<WidgetId, string> = { start: "Start training", plans: "Plan training", stats: "Statistics", calculator: "1RM calculator", health: "Health data", calendar: "Calendar" };
+export const accents = ["lime", "blue", "violet", "orange", "red", "pink", "teal", "yellow"] as const;
 export const preferencesSchema = z.object({
   language: z.enum(["en", "de"]).catch("en"),
-  accent: z.enum(["lime", "blue", "violet", "orange"]).catch("lime"),
+  accent: z.enum(accents).catch("lime"),
   home_layout: z.array(z.object({ id: z.enum(widgetIds), size: z.enum(["small", "wide", "large"]), visible: z.boolean() })).catch([]),
 });
 export type Preferences = z.infer<typeof preferencesSchema>;

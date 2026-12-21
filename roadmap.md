@@ -16,7 +16,7 @@
 - [x] Health data tile on home with body weight, diagnoses and complaints.
 
 # Later (asked for the future)
-- [ ] Connect with the iPhone Health app and the Android equivalent (needs a phone app).
+- [ ] Connect with the iPhone Health app, the Android equivalent, nutrition and fitness trackers (needs a phone app; the owner said "not yet" on 2026-12-21).
 - [ ] Let an AI adapt the training plan to the entered health data.
 - [ ] Let an AI propose whole cycles including deload weeks.
 - [ ] Suggest training weights per phase from the 1RM table.
@@ -34,3 +34,6 @@
 # Calendar
 - [x] Calendar bar on home below Start training that expands to a month view with month and year switching.
 - [x] Put plans on days (once or weekly), one color per plan, cycle weeks and deload weeks shown.
+
+# Menu rework
+- [x] Language and Appearance collapsed in the menu, eight accent colors, "Connect apps" entry with an overview page.

@@ -25,6 +25,10 @@ describe("Personal settings", () => {
     expect(all[0]).toEqual(defaultLayout[1]);
     expect(moveWidget(defaultLayout, "start", -1)).toBe(defaultLayout);
   });
+  it("offers eight accent colors and falls back to lime", () => {
+    for (const accent of ["lime", "blue", "violet", "orange", "red", "pink", "teal", "yellow"]) expect(normalizePreferences({ accent }).accent).toBe(accent);
+    expect(normalizePreferences({ accent: "brown" }).accent).toBe("lime");
+  });
   it("offers German and English labels", () => {
     expect(translate("de", "Start training")).toBe("Training starten");
     expect(translate("en", "Start training")).toBe("Start training");

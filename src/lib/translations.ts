@@ -67,6 +67,11 @@ export const german: Record<string, string> = {
   "Weekly until the cycle ends": "Wöchentlich bis zum Ende des Zyklus", "Add to calendar": "In den Kalender eintragen", "Remove from this day": "Von diesem Tag entfernen",
   "Could not save the calendar. Please try again.": "Der Kalender konnte nicht gespeichert werden. Bitte versuche es erneut.", "planned": "geplant",
   "Plan color": "Farbe des Plans", "This color marks the plan in the calendar.": "Mit dieser Farbe erscheint der Plan im Kalender.", "Yellow": "Gelb", "Pink": "Pink", "Teal": "Türkis", "Red": "Rot",
+  "Connect apps": "Apps verbinden", "Health apps": "Gesundheits-Apps", "Nutrition trackers": "Ernährungstracker", "Fitness trackers": "Fitness-Tracker", "Not available yet": "Noch nicht verfügbar",
+  "Apple Health (iPhone)": "Apple Health (iPhone)", "Health Connect (Android)": "Health Connect (Android)", "Nutrition tracker": "Ernährungstracker", "Fitness tracker or smartwatch": "Fitness-Tracker oder Smartwatch",
+  "Body weight, steps and workouts from your iPhone.": "Körpergewicht, Schritte und Trainings von deinem iPhone.", "Body weight, steps and workouts from your Android phone.": "Körpergewicht, Schritte und Trainings von deinem Android-Handy.",
+  "Calories and nutrients from your nutrition app.": "Kalorien und Nährstoffe aus deiner Ernährungs-App.", "Heart rate, sleep and activity from your tracker.": "Puls, Schlaf und Aktivität von deinem Tracker.",
+  "Connecting other apps needs the RepLog phone app, which does not exist yet. Until then nothing is connected and no data is exchanged.": "Zum Verbinden mit anderen Apps wird die RepLog-Handy-App gebraucht, die es noch nicht gibt. Bis dahin ist nichts verbunden und es werden keine Daten ausgetauscht.",
 };
 export type Language = "en" | "de";
 export function translate(language: Language, text: string) { return language === "de" ? german[text] ?? text : text; }
