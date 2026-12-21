@@ -1,7 +1,7 @@
 // Small, fixed starter selection; only selected exercises become account-owned rows.
 export const bodyAreas = [
   { name: "Upper body", groups: ["Chest", "Back muscles", "Shoulders", "Arms", "Abs"] },
-  { name: "Lower body", groups: ["Hips & glutes", "Legs – front thighs", "Legs – back thighs", "Legs – calves"] },
+  { name: "Lower body", groups: ["Hips & glutes", "Legs – front thighs", "Legs – back thighs", "Legs – lower legs"] },
 ] as const;
 
 const entries = [
@@ -34,8 +34,9 @@ const entries = [
   ["Legs – back thighs", "Romanian deadlift", "Rumänisches Kreuzheben"],
   ["Legs – back thighs", "Seated leg curl", "Beinbeugen sitzend"],
   ["Legs – back thighs", "Lying leg curl", "Beinbeugen liegend"],
-  ["Legs – calves", "Standing calf raise", "Wadenheben stehend"],
-  ["Legs – calves", "Seated calf raise", "Wadenheben sitzend"],
+  ["Legs – lower legs", "Standing calf raise", "Wadenheben stehend"],
+  ["Legs – lower legs", "Seated calf raise", "Wadenheben sitzend"],
+  ["Legs – lower legs", "Tibialis raise (dorsiflexion)", "Fußheben (Dorsalflexion)"],
 ] as const;
 export const exerciseCatalog = entries.map(([group, name, de]) => ({ group, name, de }));
 export type CatalogExercise = (typeof exerciseCatalog)[number];

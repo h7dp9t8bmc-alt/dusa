@@ -1,7 +1,7 @@
 export const german: Record<string, string> = {
   "Choose by muscle group": "Nach Muskelgruppe auswählen", "Choose a body area, then a muscle group and an exercise.": "Wähle einen Körperbereich, dann eine Muskelgruppe und eine Übung.",
   "Upper body": "Oberkörper", "Lower body": "Unterkörper", "Chest": "Brust", "Shoulders": "Schultern", "Arms": "Arme", "Abs": "Bauch",
-  "Back muscles": "Rücken", "Hips & glutes": "Hüfte & Gesäß", "Legs – front thighs": "Beine – vordere Oberschenkel", "Legs – back thighs": "Beine – hintere Oberschenkel", "Legs – calves": "Beine – Waden",
+  "Back muscles": "Rücken", "Hips & glutes": "Hüfte & Gesäß", "Legs – front thighs": "Beine – vordere Oberschenkel", "Legs – back thighs": "Beine – hintere Oberschenkel", "Legs – lower legs": "Beine – Unterschenkel",
   "In plan": "Im Plan", "Your own exercises": "Eigene Übungen", "Could not add exercise. Please try again.": "Übung konnte nicht hinzugefügt werden. Bitte versuche es erneut.",
   "Home widgets": "Startseiten-Kacheln", "Delete": "Löschen", "Name of": "Name von", "and": "und", "Edit": "Bearbeiten", "for set": "für Satz", "for": "für", "at": "bei", "reps": "Wiederholungen",
   "We sent a confirmation link to": "Wir haben einen Bestätigungslink geschickt an", "Open it, then come back and sign in.": "Öffne ihn und melde dich danach hier an.",
