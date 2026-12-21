@@ -25,7 +25,7 @@ describe("muscle-group exercise selection", () => {
     expect(exercisesForGroup("Chest", "machine").map((e) => e.name)).toEqual(["Chest press machine", "Pec deck", "Flat chest press machine", "Incline chest press machine", "Decline chest press machine"]);
     expect(exercisesForGroup("Chest", "cable").map((e) => e.name)).toEqual(["Cable chest fly", "High-to-low cable fly", "Mid-height cable fly", "Low-to-high cable fly", "Standing cable chest press", "Bench cable chest press"]);
     expect(exercisesForGroup("Chest", "free").map((e) => e.name)).toEqual(["Bench press", "Dumbbell bench press", "Incline bench press", "Decline barbell bench press", "Incline dumbbell bench press", "Decline dumbbell bench press", "Dumbbell fly", "Dumbbell pullover"]);
-    expect(exercisesForGroup("Chest", "bodyweight").map((e) => e.name)).toEqual(["Push-up"]);
+    expect(exercisesForGroup("Chest", "bodyweight").map((e) => e.name)).toEqual(["Push-up", "Wide push-up", "Hands-elevated push-up", "Feet-elevated push-up", "Burpee"]);
     expect(exercisesForGroup("Legs – front thighs", "machine").map((e) => e.name)).toEqual(["Leg press", "Leg extension", "Horizontal leg press", "45-degree leg press", "Hack squat machine", "Pendulum squat machine", "V-squat machine", "Belt squat machine"]);
     expect(exercisesForGroup("Legs – lower legs", "bodyweight").map((e) => e.name)).toContain("Tibialis raise (dorsiflexion)");
     expect(exercisesForGroup("Legs – lower legs", "cable")).toEqual([]);
@@ -251,6 +251,100 @@ describe("muscle-group exercise selection", () => {
   ]
 ])("sorts the uploaded free-weight exercises into %s", (group, names) => {
     expect(exercisesForGroup(group as string, "free").map((entry) => entry.name)).toEqual(expect.arrayContaining(names as string[]));
+    for (const name of names) expect(exerciseCatalog.find((entry) => entry.name === name)?.group).toBe(group);
+  });
+  it.each([
+  [
+    "Chest",
+    [
+      "Wide push-up",
+      "Hands-elevated push-up",
+      "Feet-elevated push-up",
+      "Burpee",
+      "Push-up"
+    ]
+  ],
+  [
+    "Arms",
+    [
+      "Close-grip push-up",
+      "Parallel-bar dip",
+      "Bench dip",
+      "Bodyweight dip"
+    ]
+  ],
+  [
+    "Back muscles",
+    [
+      "Overhand pull-up",
+      "Neutral-grip pull-up",
+      "Chin-up",
+      "Australian pull-up",
+      "Bodyweight back extension",
+      "Superman",
+      "Pull-up"
+    ]
+  ],
+  [
+    "Shoulders",
+    [
+      "Handstand push-up",
+      "Pike push-up"
+    ]
+  ],
+  [
+    "Legs – front thighs",
+    [
+      "Bodyweight Bulgarian split squat",
+      "Pistol squat",
+      "Bodyweight step-up",
+      "Reverse Nordic curl",
+      "Wall sit",
+      "Box jump",
+      "Bodyweight squat",
+      "Lunge"
+    ]
+  ],
+  [
+    "Hips & glutes",
+    [
+      "Single-leg glute bridge",
+      "Bodyweight hip thrust",
+      "Single-leg bodyweight hip thrust",
+      "Glute bridge"
+    ]
+  ],
+  [
+    "Legs – back thighs",
+    [
+      "Nordic curl"
+    ]
+  ],
+  [
+    "Abs",
+    [
+      "Plank",
+      "Side plank",
+      "Sit-up",
+      "Lying leg raise",
+      "Hanging leg raise",
+      "Ab-wheel rollout",
+      "Dead bug",
+      "Bird dog",
+      "Mountain climber",
+      "Hollow hold",
+      "Bear crawl",
+      "Crunch"
+    ]
+  ],
+  [
+    "Legs – lower legs",
+    [
+      "Bodyweight standing calf raise"
+    ]
+  ]
+])("sorts the uploaded bodyweight exercises into %s", (group, names) => {
+    expect(exercisesForGroup(group as string, "bodyweight").map((entry) => entry.name)).toEqual(expect.arrayContaining(names as string[]));
     for (const name of names) expect(exerciseCatalog.find((entry) => entry.name === name)?.group).toBe(group);
   });
   it("keeps every catalog name unique in each language", () => {

@@ -67,3 +67,7 @@
 # Uploaded free-weight exercise list
 - [x] Add supplied free-weight exercises and variants to existing body regions, retaining existing names and plans; mark full-body movements explicitly.
 - [x] Check classification tests and German/English free-weight selection on desktop and phone: 105 tests passed; all entries checked in the running app without changing plans.
+
+# Uploaded bodyweight exercise list
+- [x] Add supplied bodyweight exercises and individual variants to existing body regions; retain existing entries and mark full-body movements explicitly.
+- [x] Check classification tests and German/English bodyweight selection on desktop and phone: 114 tests passed; all entries checked in the running app without changing plans.
