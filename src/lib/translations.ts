@@ -1,4 +1,7 @@
 export const german: Record<string, string> = {
+  "Machine exercises": "Geräteübungen", "Cable exercises": "Kabelzugübungen", "Free-weight exercises": "Freigewichtsübungen", "Bodyweight exercises": "Körpergewichtsübungen",
+  "Choose a body area, an exercise type, then a muscle group and an exercise.": "Wähle einen Körperbereich, die Trainingsart, dann eine Muskelgruppe und eine Übung.",
+  "No exercises in this selection yet. You can still add your own exercise below.": "Für diese Auswahl gibt es noch keine Übungen im Katalog. Eine eigene Übung kannst du unten weiterhin hinzufügen.",
   "Hold a tile briefly, then drag it with your finger. Or drag the grip. Use the corner to resize.": "Halte eine Kachel kurz mit dem Finger fest und ziehe sie an die gewünschte Stelle. Alternativ ziehst du am Griff. Die Ecke ändert die Größe.",
   "Hold and drag": "Festhalten und ziehen",
   "Drag tiles by the grip. Drag the corner to resize, or use the size buttons.": "Ziehe Kacheln am Griff an eine andere Stelle. Ziehe die Ecke zum Vergrößern oder Verkleinern – oder nutze die Größenknöpfe.",

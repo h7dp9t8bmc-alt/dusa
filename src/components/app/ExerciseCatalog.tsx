@@ -1,7 +1,7 @@
 import { Check, Plus } from "lucide-react";
 import { usePreferences } from "@/components/app/PreferencesProvider";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { bodyAreas, exercisesForGroup, matchingExercise, type CatalogExercise } from "@/lib/exercise-catalog";
+import { bodyAreas, exerciseTypes, exercisesForGroup, matchingExercise, type CatalogExercise } from "@/lib/exercise-catalog";
 import type { Exercise } from "@/lib/db";
 
 export function ExerciseCatalog({ exercises, used, busy, ready, onSelect }: {
@@ -10,16 +10,21 @@ export function ExerciseCatalog({ exercises, used, busy, ready, onSelect }: {
 }) {
   const { t, preferences } = usePreferences();
   return <section aria-label={t("Choose by muscle group")} className="mb-5">
-    <p className="mb-3 text-sm text-muted-foreground">{t("Choose a body area, then a muscle group and an exercise.")}</p>
+    <p className="mb-3 text-sm text-muted-foreground">{t("Choose a body area, an exercise type, then a muscle group and an exercise.")}</p>
     <Accordion type="single" collapsible className="space-y-2">
       {bodyAreas.map((area) => <AccordionItem key={area.name} value={area.name} className="rounded-2xl border border-border bg-card px-4">
         <AccordionTrigger className="text-base font-bold">{t(area.name)}</AccordionTrigger>
         <AccordionContent>
           <Accordion type="single" collapsible>
+            {exerciseTypes.map((type) => <AccordionItem key={type.id} value={type.id}>
+              <AccordionTrigger className="font-semibold">{t(type.name)}</AccordionTrigger>
+              <AccordionContent>
+                <section aria-label={`${t(area.name)} · ${t(type.name)}`} className="rounded-xl border border-border px-3">
+                <Accordion type="single" collapsible>
             {area.groups.map((group) => <AccordionItem key={group} value={group}>
               <AccordionTrigger>{t(group)}</AccordionTrigger>
               <AccordionContent className="space-y-2">
-                {exercisesForGroup(group).map((entry) => {
+                {exercisesForGroup(group, type.id).map((entry) => {
                   const existing = matchingExercise(entry, exercises);
                   const added = !!existing && used.has(existing.id);
                   const name = preferences.language === "de" ? entry.de : entry.name;
@@ -30,6 +35,11 @@ export function ExerciseCatalog({ exercises, used, busy, ready, onSelect }: {
                     {added ? <Check className="h-5 w-5 shrink-0 text-primary" /> : <Plus className="h-5 w-5 shrink-0" />}
                   </button>;
                 })}
+                {!exercisesForGroup(group, type.id).length ? <p className="py-2 text-sm text-muted-foreground">{t("No exercises in this selection yet. You can still add your own exercise below.")}</p> : null}
+              </AccordionContent>
+            </AccordionItem>)}
+                </Accordion>
+                </section>
               </AccordionContent>
             </AccordionItem>)}
           </Accordion>

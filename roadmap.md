@@ -45,3 +45,7 @@
 # Touch drag refinement
 - [x] Add hold-to-lift on tile surfaces and a floating tile that follows the finger, with edge scrolling and cancel cleanup.
 - [x] Verify hold, touch movement, dropping, scrolling and existing mouse/resize controls in the browser (settings writes stubbed to preserve the owner's layout); 72 tests passed.
+
+# Exercise types
+- [x] Add machine, cable, free-weight and bodyweight selection between body area and muscle group, keeping existing exercise names and plan contents.
+- [x] Test category filtering and verify the hierarchy in both languages and on a phone-sized screen; save one exercise of each type in a separate test plan and clean up. Testplan 1 left unchanged; 74 tests passed.
