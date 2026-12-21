@@ -77,7 +77,10 @@ export function HomeCalendar() {
       <ChevronDown className={`h-6 w-6 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
     </button>
 
-    {open ? <div id="home-calendar-panel" className="border-t border-border px-4 pb-5 pt-4">
+    {/* Always mounted so it can slide: the grid row animates between 0fr and 1fr. */}
+    <div id="home-calendar-panel" inert={!open} data-open={open}
+      className={`grid transition-[grid-template-rows,opacity,visibility] duration-300 ease-out motion-reduce:transition-none ${open ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"}`}>
+      <div className="min-h-0 overflow-hidden"><div className="border-t border-border px-4 pb-5 pt-4">
       <div className="mb-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
         <button type="button" aria-label={t(months ? "Previous year" : "Previous month")} onClick={() => step(-1)} className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary"><ChevronLeft className="h-5 w-5" /></button>
         <button type="button" aria-label={t("Choose month and year")} aria-pressed={months} onClick={() => setMonths((m) => !m)} className="h-11 truncate rounded-full font-display text-xl font-bold uppercase">
@@ -152,6 +155,7 @@ export function HomeCalendar() {
           </form> : plans.data ? <p className="mt-4 text-sm text-muted-foreground">{t("No plans yet. Create one under Plan training.")}</p> : null}
         </div>
       </>}
-    </div> : null}
+      </div></div>
+    </div>
   </section>;
 }
