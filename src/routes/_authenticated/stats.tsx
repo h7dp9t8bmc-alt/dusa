@@ -3,10 +3,12 @@ import { usePreferences } from "@/components/app/PreferencesProvider";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Bar, BarChart, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, ComposedChart, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { keys, listExercises } from "@/lib/db";
 import { exerciseSummaryPerTraining, improvementsPerTraining, formatDateTime, formatDuration, totalVolume, trainingsPerWeek, type SetRow } from "@/lib/workout";
+import { cardioMetrics, cardioProgress, loggedCardioMetrics, type CardioLog, type CardioMetric } from "@/lib/cardio";
+import { exerciseLabel } from "@/lib/exercise-catalog";
 import { AppHeader, Screen } from "@/components/app/AppHeader";
 
 export const Route = createFileRoute("/_authenticated/stats")({
@@ -19,7 +21,9 @@ async function loadStats() {
   const s = await supabase.from("training_sets").select("training_id,exercise_id,set_number,reps,weight,completed_at").is("duration_minutes", null).order("completed_at").limit(1000);
   if (t.error) throw new Error(t.error.message);
   if (s.error) throw new Error(s.error.message);
-  return { trainings: t.data, sets: s.data as SetRow[] };
+  const c = await supabase.from("training_sets").select("training_id,exercise_id,completed_at,duration_minutes,distance_km,avg_heart_rate,avg_watts").not("duration_minutes", "is", null).order("completed_at", { ascending: false }).limit(1000);
+  if (c.error) throw new Error(c.error.message);
+  return { trainings: t.data, sets: s.data as SetRow[], cardio: c.data as CardioLog[] };
 }
 
 function Stats() {
@@ -35,6 +39,14 @@ function Stats() {
   const progress = exerciseSummaryPerTraining(sets, exId);
   const [hidden, setHidden] = useState<Record<string, boolean>>({});
   const toggle = (k: string) => setHidden((h) => ({ ...h, [k]: !h[k] }));
+  const cardio = data.data?.cardio ?? [];
+  const [cardioEx, setCardioEx] = useState("");
+  const [metric, setMetric] = useState<CardioMetric>("minutes");
+  const cardioExercises = (exercises.data ?? []).filter((e) => cardio.some((row) => row.exercise_id === e.id));
+  const cardioId = cardioExercises.some((e) => e.id === cardioEx) ? cardioEx : cardioExercises[0]?.id ?? "";
+  const cardioPoints = cardioProgress(cardio, cardioId);
+  const metrics = loggedCardioMetrics(cardioPoints);
+  const shown = metrics.find((m) => m.id === metric) ?? metrics[0] ?? cardioMetrics[0];
   const card = "rounded-2xl bg-card p-4";
   return (
     <Screen>
@@ -67,6 +79,30 @@ function Stats() {
             <Line yAxisId="kg" dataKey="maxWeight" name={t("Weight (kg)")} stroke="var(--accent)" strokeWidth={3} hide={!!hidden["maxWeight"]} />
           </ComposedChart></ResponsiveContainer></div>
         ) : <p className="text-muted-foreground">{t("No data yet.")}</p>}
+      </section>
+      <section aria-label={t("Cardio progress")} className={`${card} mb-4`}>
+        <h2 className="mb-2 text-lg font-bold uppercase">{t("Cardio progress")}</h2>
+        {cardioPoints.length ? <>
+          <select aria-label={t("Cardio activity")} value={cardioId} onChange={(e) => setCardioEx(e.target.value)} className="mb-3 h-11 w-full rounded-lg bg-muted px-3">
+            {cardioExercises.map((e) => <option key={e.id} value={e.id}>{exerciseLabel(e.name, preferences.language)}</option>)}
+          </select>
+          <div role="group" aria-label={t("Value")} className="mb-3 flex flex-wrap gap-2">
+            {metrics.map((m) => <button key={m.id} type="button" aria-pressed={shown.id === m.id} onClick={() => setMetric(m.id)}
+              className={`min-h-11 rounded-full px-4 text-sm font-semibold ${shown.id === m.id ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{t(m.label)}</button>)}
+          </div>
+          <div className="h-56"><ResponsiveContainer><LineChart data={cardioPoints}>
+            <XAxis dataKey="date" stroke="var(--muted-foreground)" fontSize={11} />
+            <YAxis width={40} domain={["auto", "auto"]} stroke="var(--muted-foreground)" fontSize={11} />
+            <Tooltip contentStyle={{ background: "var(--card)", border: "none" }} />
+            <Line dataKey={shown.id} name={t(shown.label)} stroke="var(--primary)" strokeWidth={3} connectNulls dot={{ r: 4 }} />
+          </LineChart></ResponsiveContainer></div>
+          <ul aria-label={t("Cardio sessions")} className="mt-3 flex flex-col gap-1 text-sm">
+            {cardioPoints.slice(-5).reverse().map((p, i) => <li key={i} className="flex justify-between gap-3 border-t border-border pt-1">
+              <span className="text-muted-foreground">{p.date}</span>
+              <span className="text-right font-semibold">{[`${p.minutes} min`, p.km !== null ? `${p.km} km` : null, p.kmh !== null ? `${p.kmh} km/h` : null, p.bpm !== null ? `${p.bpm} bpm` : null, p.watts !== null ? `${p.watts} W` : null].filter(Boolean).join(" · ")}</span>
+            </li>)}
+          </ul>
+        </> : <p className="text-muted-foreground">{t("No cardio logged yet. Finish a cardio activity in a training to see your progress here.")}</p>}
       </section>
       <section className={`${card} mb-4`}>
         <h2 className="mb-2 text-lg font-bold uppercase">{t("Trainings per week")}</h2>

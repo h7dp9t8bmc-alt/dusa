@@ -2,7 +2,7 @@ import { usePreferences } from "@/components/app/PreferencesProvider";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, Plus } from "lucide-react";
+import { Check, ChevronDown, Pause, Play, Plus, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { exerciseHistory, getPlan, getTraining, keys, listExercises } from "@/lib/db";
@@ -13,7 +13,7 @@ import { SetPicker } from "@/components/app/SetPicker";
 import { useCycleWeek } from "@/components/app/CycleBanner";
 import { deloadDraft } from "@/lib/cycles";
 import { cardioEntry, exerciseLabel, parseMinutes } from "@/lib/exercise-catalog";
-import { cardioAverage, cardioFields, cardioZone, cardioZones, parseDistance, parseHeartRate, parseWatts } from "@/lib/cardio";
+import { formatStopwatch, stopwatchMinutes, cardioAverage, cardioFields, cardioZone, cardioZones, parseDistance, parseHeartRate, parseWatts } from "@/lib/cardio";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/exercise/$exerciseId")({
   head: () => ({ meta: [{ title: "Exercise — RepLog" }, { name: "description", content: "Log your sets." }, { property: "og:title", content: "Exercise — RepLog" }, { property: "og:description", content: "Log your sets." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -133,6 +133,9 @@ type TimedRow = {
   distance_km: number | null; avg_heart_rate: number | null; avg_watts: number | null; cardio_zone: string | null;
 };
 
+// Running stopwatches survive moving between screens of the open app; a reload starts fresh.
+const stopwatches = new Map<string, { elapsed: number; startedAt: number | null }>();
+
 function TimedExercise({ trainingId, exerciseId, name, catalogName, plannedMinutes, history }: {
   trainingId: string; exerciseId: string; name: string; catalogName: string; plannedMinutes: number; history: TimedRow[];
 }) {
@@ -150,6 +153,27 @@ function TimedExercise({ trainingId, exerciseId, name, catalogName, plannedMinut
   const [zone, setZone] = useState<string | null>(current?.cardio_zone ?? null);
   const [more, setMore] = useState(!!(current?.avg_heart_rate || current?.avg_watts || current?.cardio_zone));
   const [busy, setBusy] = useState(false);
+  const watchKey = `${trainingId}:${exerciseId}`;
+  const [watch, setWatch] = useState<{ elapsed: number; startedAt: number | null }>({ elapsed: 0, startedAt: null });
+  const [now, setNow] = useState(0);
+  useEffect(() => { const saved = stopwatches.get(watchKey); if (saved) { setNow(Date.now()); setWatch(saved); } }, [watchKey]);
+  useEffect(() => {
+    if (watch.startedAt === null) return;
+    const timer = setInterval(() => setNow(Date.now()), 250);
+    return () => clearInterval(timer);
+  }, [watch.startedAt]);
+  const elapsed = watch.elapsed + (watch.startedAt === null ? 0 : Math.max(0, now - watch.startedAt));
+  const running = watch.startedAt !== null;
+  function updateWatch(next: { elapsed: number; startedAt: number | null }) {
+    if (next.elapsed === 0 && next.startedAt === null) stopwatches.delete(watchKey); else stopwatches.set(watchKey, next);
+    setNow(Date.now()); setWatch(next);
+  }
+  function startWatch() { updateWatch({ elapsed: watch.elapsed, startedAt: Date.now() }); }
+  function stopWatch() {
+    const total = watch.elapsed + (watch.startedAt === null ? 0 : Date.now() - watch.startedAt);
+    updateWatch({ elapsed: total, startedAt: null });
+    setMinutes(String(stopwatchMinutes(total)));
+  }
   const duration = parseMinutes(minutes);
   const km = fields.metric ? parseDistance(distance) : undefined;
   const bpm = parseHeartRate(heartRate);
@@ -182,6 +206,7 @@ function TimedExercise({ trainingId, exerciseId, name, catalogName, plannedMinut
           distance_km: km ?? null, avg_heart_rate: bpm ?? null, avg_watts: watts ?? null, cardio_zone: zone,
         });
       if (result.error) throw new Error(result.error.message);
+      if (!current) updateWatch({ elapsed: 0, startedAt: null });
       await Promise.all([qc.invalidateQueries({ queryKey: keys.exerciseHistory(exerciseId) }), qc.invalidateQueries({ queryKey: keys.trainingSets(trainingId) }), qc.invalidateQueries({ queryKey: keys.stats })]);
     } catch { toast.error(t("Could not save duration.")); }
     finally { setBusy(false); }
@@ -193,9 +218,19 @@ function TimedExercise({ trainingId, exerciseId, name, catalogName, plannedMinut
       {previous ? <><p className="font-semibold">{summary(previous)}</p><p className="text-xs text-muted-foreground">{formatDateTime(previous.completed_at)}</p></> : <p className="text-muted-foreground">{t("First time doing this exercise.")}</p>}
     </section>
     <section className={`rounded-2xl p-4 ${current ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"}`}>
+      {current ? null : <div role="group" aria-label={t("Stopwatch")} className="mb-5 rounded-xl bg-muted p-4 text-center">
+        <p className="text-xs font-bold uppercase text-muted-foreground">{t("Stopwatch")}</p>
+        <p role="timer" aria-label={t("Elapsed time")} className="my-2 font-display text-5xl font-bold tabular-nums">{formatStopwatch(elapsed)}</p>
+        <div className="flex gap-2">
+          {running ? <Button type="button" onClick={stopWatch} className="h-12 flex-1"><Pause />{t("Stop")}</Button>
+            : <Button type="button" onClick={startWatch} disabled={busy} className="h-12 flex-1"><Play />{elapsed ? t("Continue") : t("Start")}</Button>}
+          {!running && elapsed ? <Button type="button" variant="secondary" onClick={() => updateWatch({ elapsed: 0, startedAt: null })} className="h-12"><RotateCcw />{t("Reset")}</Button> : null}
+        </div>
+        <p className="mt-3 text-sm text-muted-foreground">{running ? t("Stop the stopwatch when you finish. The time is entered for you.") : elapsed ? t("The time was entered below. Add your values, then tap Cardio done.") : t("Start the stopwatch, or simply type in your time below.")}</p>
+      </div>}
       <p className="mb-4 text-sm text-muted-foreground">{t("Only the time is required. Everything else is optional.")}</p>
       <label className="block font-semibold">{t("Duration (minutes)")}
-        <input inputMode="decimal" value={minutes} disabled={locked} onChange={(e) => setMinutes(e.target.value)} className={inputClass} />
+        <input inputMode="decimal" value={minutes} disabled={locked || running} onChange={(e) => setMinutes(e.target.value)} className={inputClass} />
       </label>
       {duration === null ? <p role="alert" className="mt-2 text-sm text-destructive">{t("Enter a duration greater than 0 and up to 600 minutes.")}</p> : null}
       {fields.metric ? <>
@@ -229,7 +264,7 @@ function TimedExercise({ trainingId, exerciseId, name, catalogName, plannedMinut
           {watts === null ? <p role="alert" className="mt-2 text-sm text-destructive">{t("Enter a power between 1 and 2500 watts.")}</p> : null}
         </> : null}
       </details>
-      <Button disabled={busy || (!current && invalid)} onClick={toggle} className="mt-4 h-12 w-full"><Check />{current ? t("Undo") : t("Cardio done")}</Button>
+      <Button disabled={busy || (!current && (invalid || running))} onClick={toggle} className="mt-4 h-12 w-full"><Check />{current ? t("Undo") : t("Cardio done")}</Button>
     </section>
     <BottomBar><Button className="h-14 flex-1" onClick={() => navigate({ to: "/train/$trainingId", params: { trainingId } })}>{t("Exercise done")}</Button></BottomBar>
   </Screen>;

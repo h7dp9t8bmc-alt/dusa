@@ -78,3 +78,7 @@
 
 # Cardio values
 - [x] Log optional distance (with average), training zone, heart rate and watts for cardio; only time required: 122 tests passed, checked in the running app on desktop and phone, test data removed.
+
+# Cardio stopwatch and statistics
+- [x] Stopwatch on the cardio training screen that fills in the duration, and a cardio progress section in Statistics: 124 tests passed, checked in the running app with a separate test plan, test data removed.
+- [ ] Take over cardio values from a connected Health app: waits on the phone app.

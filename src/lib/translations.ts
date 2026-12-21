@@ -93,6 +93,13 @@ export const german: Record<string, string> = {
   "Body weight, steps and workouts from your iPhone.": "Körpergewicht, Schritte und Trainings von deinem iPhone.", "Body weight, steps and workouts from your Android phone.": "Körpergewicht, Schritte und Trainings von deinem Android-Handy.",
   "Calories and nutrients from your nutrition app.": "Kalorien und Nährstoffe aus deiner Ernährungs-App.", "Heart rate, sleep and activity from your tracker.": "Puls, Schlaf und Aktivität von deinem Tracker.",
   "Connecting other apps needs the RepLog phone app, which does not exist yet. Until then nothing is connected and no data is exchanged.": "Zum Verbinden mit anderen Apps wird die RepLog-Handy-App gebraucht, die es noch nicht gibt. Bis dahin ist nichts verbunden und es werden keine Daten ausgetauscht.",
+  "Stopwatch": "Stoppuhr", "Elapsed time": "Gelaufene Zeit", "Start": "Start", "Stop": "Stopp", "Continue": "Weiter", "Reset": "Zurücksetzen",
+  "Stop the stopwatch when you finish. The time is entered for you.": "Stoppe die Uhr, wenn du fertig bist. Die Zeit wird für dich eingetragen.",
+  "The time was entered below. Add your values, then tap Cardio done.": "Die Zeit ist unten eingetragen. Ergänze deine Werte und tippe dann auf „Cardio erledigt“.",
+  "Start the stopwatch, or simply type in your time below.": "Starte die Stoppuhr oder trage deine Zeit einfach unten ein.",
+  "Cardio progress": "Cardio-Fortschritt", "Cardio activity": "Cardio-Aktivität", "Value": "Wert", "Cardio sessions": "Cardio-Einheiten",
+  "Time (min)": "Zeit (min)", "Distance (km)": "Strecke (km)", "Speed (km/h)": "Tempo (km/h)", "Heart rate (bpm)": "Herzfrequenz (bpm)", "Power (watts)": "Leistung (Watt)",
+  "No cardio logged yet. Finish a cardio activity in a training to see your progress here.": "Noch kein Cardio erfasst. Schließe im Training eine Cardio-Aktivität ab, dann siehst du hier deinen Fortschritt.",
 };
 export type Language = "en" | "de";
 export function translate(language: Language, text: string) { return language === "de" ? german[text] ?? text : text; }
