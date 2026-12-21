@@ -1,7 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { bodyAreas, exerciseTypes, exercisesForGroup, matchingExercise, exerciseCatalog, exerciseLabel, cardioCatalog, cardioDevices, cardioEntry, parseMinutes } from "@/lib/exercise-catalog";
+import { bodyAreas, exerciseTypes, exercisesForGroup, matchingExercise, exerciseCatalog, exerciseLabel, cardioCatalog, cardioDevices, cardioEntry, cardioTrainingCatalog, cardioTrainingTypes, outdoorCardioActivities, parseMinutes } from "@/lib/exercise-catalog";
 
 describe("muscle-group exercise selection", () => {
+  it("offers every ergometer under equipment cardio and every outdoor activity under free cardio", () => {
+    expect(cardioTrainingTypes.map((type) => type.name)).toEqual(["Equipment cardio", "Free cardio"]);
+    expect(cardioTrainingCatalog.filter((entry) => entry.category === "equipment").map((entry) => entry.name)).toEqual(cardioDevices.map((device) => `Cardio · ${device.name}`));
+    expect(cardioTrainingCatalog.filter((entry) => entry.category === "free").map((entry) => entry.name)).toEqual(outdoorCardioActivities.map((activity) => `Cardio · ${activity.name}`));
+    expect(outdoorCardioActivities.map((activity) => activity.de)).toEqual(expect.arrayContaining(["Laufen / Joggen", "Radfahren", "Wandern", "Schwimmen", "Skilanglauf"]));
+  });
+  it("recognizes cardio training bilingually without confusing it with warm-up or cool-down", () => {
+    expect(cardioEntry("Cardio · Fahrradergometer")?.name).toBe("Cardio · Stationary bike");
+    expect(exerciseLabel("Cardio · Running / jogging", "de")).toBe("Cardio · Laufen / Joggen");
+    expect(cardioEntry("Warm-up · Stationary bike")?.phase).toBe("Warm-up");
+    for (const entry of cardioTrainingCatalog) {
+      expect(cardioEntry(entry.name)?.phase).toBe("Cardio training");
+      expect(cardioEntry(entry.de)?.name).toBe(entry.name);
+      expect(matchingExercise(entry, [{ id: "existing", name: entry.de }])?.id).toBe("existing");
+    }
+    const names = [...cardioCatalog, ...cardioTrainingCatalog].map((entry) => entry.name);
+    expect(new Set(names).size).toBe(names.length);
+  });
   it("offers each cardio device independently for warm-up and cool-down", () => {
     for (const device of cardioDevices) {
       expect(cardioCatalog.filter((entry) => entry.name.endsWith(` · ${device.name}`)).map((entry) => entry.phase)).toEqual(["Warm-up", "Cool-down"]);

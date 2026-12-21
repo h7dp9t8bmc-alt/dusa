@@ -241,6 +241,10 @@ export const cardioDevices = [
   { name: "Stair climber", de: "Stairmaster / Treppensteiger" },
   { name: "Air bike", de: "Air Bike" },
   { name: "Ski ergometer", de: "Ski-Ergometer" },
+  { name: "Indoor cycling bike", de: "Indoor-Cycling-Bike / Spinning" },
+  { name: "Arm ergometer", de: "Arm-Ergometer" },
+  { name: "Recumbent cross trainer", de: "Liege-Crosstrainer" },
+  { name: "Vertical climber", de: "Vertikalklettergerät" },
 ] as const;
 export const cardioPhases = ["Warm-up", "Cool-down"] as const;
 export type CardioPhase = (typeof cardioPhases)[number];
@@ -252,9 +256,39 @@ export function parseMinutes(value: string): number | null {
 export const cardioCatalog = cardioPhases.flatMap((phase) => cardioDevices.map((device) => ({
   name: `${phase} · ${device.name}`, de: `${phase} · ${device.de}`, phase,
 })));
-export type CardioExercise = (typeof cardioCatalog)[number];
+export const cardioTrainingTypes = [
+  { id: "equipment", name: "Equipment cardio" },
+  { id: "free", name: "Free cardio" },
+] as const;
+export const outdoorCardioActivities = [
+  { name: "Running / jogging", de: "Laufen / Joggen" },
+  { name: "Trail running", de: "Trailrunning" },
+  { name: "Sprint intervals", de: "Sprintintervalle" },
+  { name: "Walking", de: "Gehen / Walking" },
+  { name: "Nordic walking", de: "Nordic Walking" },
+  { name: "Hiking", de: "Wandern" },
+  { name: "Cycling", de: "Radfahren" },
+  { name: "Mountain biking", de: "Mountainbiken" },
+  { name: "Swimming", de: "Schwimmen" },
+  { name: "Open-water swimming", de: "Freiwasserschwimmen" },
+  { name: "Outdoor rowing", de: "Rudern im Freien" },
+  { name: "Kayaking / canoeing", de: "Kajak / Kanufahren" },
+  { name: "Stand-up paddling", de: "Stand-up-Paddling" },
+  { name: "Inline skating", de: "Inlineskaten" },
+  { name: "Ice skating", de: "Schlittschuhlaufen" },
+  { name: "Cross-country skiing", de: "Skilanglauf" },
+  { name: "Snowshoe hiking", de: "Schneeschuhwandern" },
+  { name: "Stair running", de: "Treppenlaufen" },
+  { name: "Jump rope", de: "Seilspringen" },
+  { name: "Dancing / aerobics", de: "Tanzen / Aerobic" },
+] as const;
+export const cardioTrainingCatalog = [
+  ...cardioDevices.map((device) => ({ name: `Cardio · ${device.name}`, de: `Cardio · ${device.de}`, phase: "Cardio training" as const, category: "equipment" as const })),
+  ...outdoorCardioActivities.map((activity) => ({ name: `Cardio · ${activity.name}`, de: `Cardio · ${activity.de}`, phase: "Cardio training" as const, category: "free" as const })),
+];
+export type CardioExercise = (typeof cardioCatalog)[number] | (typeof cardioTrainingCatalog)[number];
 export function cardioEntry(name: string) {
-  return cardioCatalog.find((entry) => normalize(entry.name) === normalize(name) || normalize(entry.de) === normalize(name));
+  return [...cardioCatalog, ...cardioTrainingCatalog].find((entry) => normalize(entry.name) === normalize(name) || normalize(entry.de) === normalize(name));
 }
 export function catalogEntry(name: string) {
   return exerciseCatalog.find((entry) => normalize(entry.name) === normalize(name) || normalize(entry.de) === normalize(name));

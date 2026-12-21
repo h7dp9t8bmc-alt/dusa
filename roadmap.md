@@ -71,3 +71,7 @@
 # Uploaded bodyweight exercise list
 - [x] Add supplied bodyweight exercises and individual variants to existing body regions; retain existing entries and mark full-body movements explicitly.
 - [x] Check classification tests and German/English bodyweight selection on desktop and phone: 114 tests passed; all entries checked in the running app without changing plans.
+
+# Cardio training selection
+- [x] Add Cardiotraining below Lower body with 12 equipment options, 20 free/outdoor activities and minutes, preserving warm-up/cool-down.
+- [x] Test categories, timed recognition and transfer: 118 tests passed; adding, reloading, export and training with both categories checked in a separate test plan, German/English and phone width; test data removed.

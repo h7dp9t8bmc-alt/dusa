@@ -1,4 +1,5 @@
 export const german: Record<string, string> = {
+  "Cardio training": "Cardiotraining", "Equipment cardio": "Gerätecardio", "Free cardio": "Freies Cardio",
   "Warm-up/Cool-down": "Warm-up/Cool-down", "Warm-up": "Warm-up", "Cool-down": "Cool-down",
   "Duration (minutes)": "Dauer (Minuten)", "Enter a duration greater than 0 and up to 600 minutes.": "Gib eine Dauer über 0 und bis zu 600 Minuten ein.",
   "Cardio done": "Cardio erledigt", "Could not save duration.": "Dauer konnte nicht gespeichert werden.",

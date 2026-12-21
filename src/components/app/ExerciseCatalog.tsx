@@ -2,7 +2,7 @@ import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import { usePreferences } from "@/components/app/PreferencesProvider";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { bodyAreas, exerciseTypes, exercisesForGroup, matchingExercise, cardioCatalog, cardioPhases, parseMinutes, type CardioExercise, type CatalogExercise } from "@/lib/exercise-catalog";
+import { bodyAreas, exerciseTypes, exercisesForGroup, matchingExercise, cardioCatalog, cardioPhases, cardioTrainingCatalog, cardioTrainingTypes, parseMinutes, type CardioExercise, type CatalogExercise } from "@/lib/exercise-catalog";
 import type { Exercise } from "@/lib/db";
 
 export function ExerciseCatalog({ exercises, used, busy, ready, onSelect, onSelectCardio }: {
@@ -13,6 +13,18 @@ export function ExerciseCatalog({ exercises, used, busy, ready, onSelect, onSele
   const { t, preferences } = usePreferences();
   const [minutes, setMinutes] = useState("5");
   const duration = parseMinutes(minutes);
+  const cardioButtons = (entries: readonly CardioExercise[]) => entries.map((entry) => {
+    const existing = matchingExercise(entry, exercises);
+    const added = !!existing && used.has(existing.id);
+    const name = preferences.language === "de" ? entry.de : entry.name;
+    return <button key={entry.name} disabled={busy || !ready || added || duration === null}
+      onClick={() => { if (duration !== null) void onSelectCardio(entry, duration); }}
+      aria-label={`${t(added ? "In plan" : "Add")}: ${name}`}
+      className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-secondary px-3 py-2 text-left disabled:opacity-50">
+      <span className="min-w-0 break-words">{name.split(" · ")[1]}{duration !== null ? ` · ${duration} min` : ""}</span>
+      {added ? <Check className="h-5 w-5 shrink-0 text-primary" /> : <Plus className="h-5 w-5 shrink-0" />}
+    </button>;
+  });
   return <section aria-label={t("Choose by muscle group")} className="mb-5">
     <p className="mb-3 text-sm text-muted-foreground">{t("Choose a body area, an exercise type, then a muscle group and an exercise.")}</p>
     <Accordion type="single" collapsible className="space-y-2">
@@ -27,18 +39,7 @@ export function ExerciseCatalog({ exercises, used, busy, ready, onSelect, onSele
             {cardioPhases.map((phase) => <AccordionItem key={phase} value={phase}>
               <AccordionTrigger>{t(phase)}</AccordionTrigger>
               <AccordionContent><section aria-label={t(phase)} className="space-y-2">
-                {cardioCatalog.filter((entry) => entry.phase === phase).map((entry) => {
-                  const existing = exercises.find((exercise) => exercise.name === entry.name || exercise.name === entry.de);
-                  const added = !!existing && used.has(existing.id);
-                  const name = preferences.language === "de" ? entry.de : entry.name;
-                  return <button key={entry.name} disabled={busy || !ready || added || duration === null}
-                    onClick={() => { if (duration !== null) void onSelectCardio(entry, duration); }}
-                    aria-label={`${t(added ? "In plan" : "Add")}: ${name}`}
-                    className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-secondary px-3 py-2 text-left disabled:opacity-50">
-                    <span className="min-w-0 break-words">{name.split(" · ")[1]}{duration !== null ? ` · ${duration} min` : ""}</span>
-                    {added ? <Check className="h-5 w-5 shrink-0 text-primary" /> : <Plus className="h-5 w-5 shrink-0" />}
-                  </button>;
-                })}
+                {cardioButtons(cardioCatalog.filter((entry) => entry.phase === phase))}
               </section></AccordionContent>
             </AccordionItem>)}
           </Accordion>
@@ -77,6 +78,23 @@ export function ExerciseCatalog({ exercises, used, busy, ready, onSelect, onSele
           </Accordion>
         </AccordionContent>
       </AccordionItem>)}
+      <AccordionItem value="cardio-training" className="rounded-2xl border border-border bg-card px-4">
+        <AccordionTrigger className="text-base font-bold">{t("Cardio training")}</AccordionTrigger>
+        <AccordionContent>
+          <label className="mb-3 block font-semibold">{t("Duration (minutes)")}
+            <input value={minutes} onChange={(e) => setMinutes(e.target.value)} inputMode="decimal" className="mt-2 h-12 w-full rounded-xl bg-secondary px-3" />
+          </label>
+          {duration === null ? <p role="alert" className="mb-3 text-sm text-destructive">{t("Enter a duration greater than 0 and up to 600 minutes.")}</p> : null}
+          <Accordion type="single" collapsible>
+            {cardioTrainingTypes.map((type) => <AccordionItem key={type.id} value={type.id}>
+              <AccordionTrigger>{t(type.name)}</AccordionTrigger>
+              <AccordionContent><section aria-label={`${t("Cardio training")} · ${t(type.name)}`} className="space-y-2">
+                {cardioButtons(cardioTrainingCatalog.filter((entry) => entry.category === type.id))}
+              </section></AccordionContent>
+            </AccordionItem>)}
+          </Accordion>
+        </AccordionContent>
+      </AccordionItem>
     </Accordion>
   </section>;
 }

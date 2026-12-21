@@ -7,6 +7,14 @@ const document: PlanDocument = { version: 1, name: "Push & Pull", exercises: [
 ] };
 
 describe("JSON plan transfer", () => {
+  it.each(["Cardio · Stationary bike", "Cardio · Running / jogging"])("preserves minutes for %s through JSON and share links", (name) => {
+    const timed = planDocument({ id: "p", name: "Cardio training", created_at: "2026-12-21", color: "lime" }, [{
+      id: "i", plan_id: "p", exercise_id: "e", position: 0, target_sets: 1, target_reps: 1, target_weight: 0,
+      superset_group: null, duration_minutes: 30, exercises: { name },
+    }]);
+    expect(parsePlan(serializePlan(timed)).exercises[0]).toEqual({ name, sets: 1, reps: 1, weight: 0, duration_minutes: 30 });
+    expect(parsePlan(sharePlanUrl(timed, "https://example.com"))).toEqual(timed);
+  });
   it("preserves cardio minutes in exports and sharing links without replacing them with reps", () => {
     const timed = planDocument({ id: "p", name: "Cardio", created_at: "2026-12-21", color: "lime" }, [{
       id: "i", plan_id: "p", exercise_id: "e", position: 0, target_sets: 1, target_reps: 1, target_weight: 0,
