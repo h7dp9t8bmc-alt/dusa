@@ -14,6 +14,25 @@ export function totalVolume(sets: Pick<SetRow, "reps" | "weight">[]): number {
   return sets.reduce((sum, s) => sum + Number(s.reps) * Number(s.weight), 0);
 }
 
+export type OverallTrainingRow = {
+  training_id: string; started_at: string; volume: number; sets: number; reps: number; cardio_minutes: number;
+};
+export const overallMetrics = [
+  { id: "volume", label: "Training volume (kg)", unit: "kg" },
+  { id: "sets", label: "Sets", unit: "" },
+  { id: "reps", label: "Reps", unit: "" },
+  { id: "cardio_minutes", label: "Cardio time (min)", unit: "min" },
+] as const;
+
+/** SQL supplies complete session totals; normalize numbers and put sessions in chart order. */
+export function overallTrainingPoints(rows: OverallTrainingRow[], language: "de" | "en") {
+  return [...rows].sort((a, b) => a.started_at.localeCompare(b.started_at) || a.training_id.localeCompare(b.training_id))
+    .map((row) => ({ ...row,
+      volume: Number(row.volume), sets: Number(row.sets), reps: Number(row.reps), cardio_minutes: Number(row.cardio_minutes),
+      date: new Date(row.started_at).toLocaleDateString(language, { day: "2-digit", month: "2-digit", year: "2-digit" }),
+    }));
+}
+
 /**
  * Last entry of an exercise: all sets from the most recent training
  * (other than the current one) that contains this exercise, ordered by set number.

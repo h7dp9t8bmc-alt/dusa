@@ -1,4 +1,9 @@
 export const german: Record<string, string> = {
+  "Overall progress": "Gesamtfortschritt", "Overall value": "Gesamtwert", "Training volume (kg)": "Trainingsvolumen (kg)", "Cardio time (min)": "Cardio-Zeit (min)",
+  "All exercises combined, per completed training. Latest 500 sessions.": "Alle Übungen zusammen, je abgeschlossenem Training. Die letzten 500 Einheiten.",
+  "Recent training totals": "Letzte Trainingsgesamtwerte", "Finish a training to see your overall progress here.": "Schließe ein Training ab, um hier deinen Gesamtfortschritt zu sehen.",
+  "Could not load statistics. Please try again.": "Die Statistik konnte nicht geladen werden. Bitte versuche es erneut.", "Loading statistics…": "Statistik wird geladen…",
+  "Volume = repetitions × weight across all strength sets. Different exercises and deload weeks change the totals; a lower value does not automatically mean less progress. Cardio time includes warm-up and cool-down.": "Volumen = Wiederholungen × Gewicht über alle Kraftsätze. Unterschiedliche Übungen und Deload-Wochen verändern die Gesamtwerte; ein niedrigerer Wert bedeutet nicht automatisch weniger Fortschritt. Die Cardio-Zeit enthält Warm-up und Cool-down.",
   "Only the time is required. Everything else is optional.": "Nur die Zeit ist nötig. Alles andere ist freiwillig.",
   "Distance (km), optional": "Strecke (km), optional", "Average": "Durchschnitt", "Enter the distance and the app works out your average.": "Gib die Strecke an, dann berechnet die App deinen Durchschnitt.",
   "Enter a distance greater than 0 and up to 1000 km.": "Gib eine Strecke über 0 und bis zu 1000 km ein.",

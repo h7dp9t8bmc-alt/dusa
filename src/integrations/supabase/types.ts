@@ -369,6 +369,17 @@ export type Database = {
     }
     Functions: {
       import_training_plan: { Args: { document: Json }; Returns: string }
+      overall_training_progress: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          cardio_minutes: number
+          reps: number
+          sets: number
+          started_at: string
+          training_id: string
+          volume: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

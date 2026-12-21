@@ -82,3 +82,7 @@
 # Cardio stopwatch and statistics
 - [x] Stopwatch on the cardio training screen that fills in the duration, and a cardio progress section in Statistics: 124 tests passed, checked in the running app with a separate test plan, test data removed.
 - [ ] Take over cardio values from a connected Health app: waits on the phone app.
+
+# Overall training progress
+- [x] Add an overall completed-session view with volume, sets, reps and cardio minutes; retain the individual views.
+- [x] Check calculations and the running statistics page on desktop and phone: 125 tests passed; all four metrics, reload, German/English and full SQL totals with 1001 sets checked; own test data removed.

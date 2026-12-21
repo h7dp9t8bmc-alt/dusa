@@ -64,6 +64,13 @@
       "when": 1797849926642,
       "tag": "0008_cardio_values",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797850893124,
+      "tag": "0009_overall_training_progress",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exerciseSummaryPerTraining, improvementsPerTraining, lastEntry, totalVolume, trainingsPerWeek, type SetRow } from "@/lib/workout";
+import { exerciseSummaryPerTraining, improvementsPerTraining, lastEntry, totalVolume, trainingsPerWeek, overallTrainingPoints, type SetRow } from "@/lib/workout";
 
 const s = (training_id: string, set_number: number, completed_at: string, weight = 50): SetRow => ({
   training_id,
@@ -11,6 +11,17 @@ const s = (training_id: string, set_number: number, completed_at: string, weight
 });
 
 describe("workout rules", () => {
+  it("overall progress preserves session totals in chronological order without mixing cardio with strength", () => {
+    const rows = overallTrainingPoints([
+      { training_id: "later", started_at: "2026-05-02T10:00:00Z", volume: 1200, sets: 3, reps: 25, cardio_minutes: 30.5 },
+      { training_id: "earlier", started_at: "2026-05-01T10:00:00Z", volume: 1000, sets: 2, reps: 20, cardio_minutes: 0 },
+    ], "de");
+    expect(rows.map(({ training_id, volume, sets, reps, cardio_minutes }) => ({ training_id, volume, sets, reps, cardio_minutes }))).toEqual([
+      { training_id: "earlier", volume: 1000, sets: 2, reps: 20, cardio_minutes: 0 },
+      { training_id: "later", volume: 1200, sets: 3, reps: 25, cardio_minutes: 30.5 },
+    ]);
+    expect(overallTrainingPoints([], "de")).toEqual([]);
+  });
   it("volume is reps times weight summed", () => {
     expect(totalVolume([{ reps: 10, weight: 50 }, { reps: 5, weight: 100 }])).toBe(1000);
   });

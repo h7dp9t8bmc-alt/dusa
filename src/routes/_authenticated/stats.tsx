@@ -3,15 +3,17 @@ import { usePreferences } from "@/components/app/PreferencesProvider";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { z } from "zod";
 import { Bar, BarChart, ComposedChart, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { supabase } from "@/integrations/supabase/client";
 import { keys, listExercises } from "@/lib/db";
-import { exerciseSummaryPerTraining, improvementsPerTraining, formatDateTime, formatDuration, totalVolume, trainingsPerWeek, type SetRow } from "@/lib/workout";
+import { exerciseSummaryPerTraining, improvementsPerTraining, formatDateTime, formatDuration, totalVolume, trainingsPerWeek, overallMetrics, overallTrainingPoints, type SetRow } from "@/lib/workout";
 import { cardioMetrics, cardioProgress, loggedCardioMetrics, type CardioLog, type CardioMetric } from "@/lib/cardio";
 import { exerciseLabel } from "@/lib/exercise-catalog";
 import { AppHeader, Screen } from "@/components/app/AppHeader";
 
 export const Route = createFileRoute("/_authenticated/stats")({
+  validateSearch: z.object({ overall: z.string().optional() }),
   head: () => ({ meta: [{ title: "Statistics — RepLog" }, { name: "description", content: "Your training statistics." }, { property: "og:title", content: "Statistics — RepLog" }, { property: "og:description", content: "Your training statistics." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
   component: Stats,
 });
@@ -23,13 +25,19 @@ async function loadStats() {
   if (s.error) throw new Error(s.error.message);
   const c = await supabase.from("training_sets").select("training_id,exercise_id,completed_at,duration_minutes,distance_km,avg_heart_rate,avg_watts").not("duration_minutes", "is", null).order("completed_at", { ascending: false }).limit(1000);
   if (c.error) throw new Error(c.error.message);
-  return { trainings: t.data, sets: s.data as SetRow[], cardio: c.data as CardioLog[] };
+  const overall = await supabase.rpc("overall_training_progress");
+  if (overall.error) throw new Error(overall.error.message);
+  return { trainings: t.data, sets: s.data as SetRow[], cardio: c.data as CardioLog[], overall: overall.data };
 }
 
 function Stats() {
   const { t, preferences } = usePreferences();
   const data = useQuery({ queryKey: keys.stats, queryFn: loadStats });
   const exercises = useQuery({ queryKey: keys.exercises, queryFn: listExercises });
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const overallMetric = overallMetrics.find((m) => m.id === search.overall) ?? overallMetrics[0];
+  const overallPoints = overallTrainingPoints(data.data?.overall ?? [], preferences.language);
   const [ex, setEx] = useState("");
   const trainings = data.data?.trainings ?? [];
   const sets = data.data?.sets ?? [];
@@ -56,6 +64,32 @@ function Stats() {
           <div key={l} className={card}><div className="font-display text-3xl font-bold text-primary">{v}</div><div className="text-xs uppercase text-muted-foreground">{l}</div></div>
         ))}
       </div>
+      <section aria-label={t("Overall progress")} className={`${card} mb-4`}>
+        <h2 className="mb-2 text-lg font-bold uppercase">{t("Overall progress")}</h2>
+        <p className="mb-3 text-sm text-muted-foreground">{t("All exercises combined, per completed training. Latest 500 sessions.")}</p>
+        <div role="group" aria-label={t("Overall value")} className="mb-3 flex flex-wrap gap-2">
+          {overallMetrics.map((m) => <button key={m.id} type="button" aria-pressed={overallMetric.id === m.id}
+            onClick={() => void navigate({ search: (prev) => ({ ...prev, overall: m.id }), replace: true, resetScroll: false })}
+            className={`min-h-11 rounded-full px-4 text-sm font-semibold ${overallMetric.id === m.id ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{t(m.label)}</button>)}
+        </div>
+        {data.isError ? <p role="alert" className="text-destructive">{t("Could not load statistics. Please try again.")}</p>
+          : data.isPending ? <p role="status" className="text-muted-foreground">{t("Loading statistics…")}</p>
+          : overallPoints.length ? <>
+            <div className="h-56"><ResponsiveContainer><LineChart data={overallPoints}>
+              <XAxis dataKey="date" stroke="var(--muted-foreground)" fontSize={11} />
+              <YAxis width={56} stroke="var(--muted-foreground)" fontSize={11} />
+              <Tooltip contentStyle={{ background: "var(--card)", border: "none" }} />
+              <Line dataKey={overallMetric.id} name={t(overallMetric.label)} stroke="var(--primary)" strokeWidth={3} dot={{ r: 4 }} />
+            </LineChart></ResponsiveContainer></div>
+            <ul aria-label={t("Recent training totals")} className="mt-3 flex flex-col gap-1 text-sm">
+              {overallPoints.slice(-5).reverse().map((p) => <li key={p.training_id} className="flex justify-between gap-3 border-t border-border pt-1">
+                <span className="text-muted-foreground">{p.date}</span>
+                <span className="text-right font-semibold">{p[overallMetric.id].toLocaleString(preferences.language, { maximumFractionDigits: 1 })} {overallMetric.unit || t(overallMetric.label)}</span>
+              </li>)}
+            </ul>
+          </> : <p className="text-muted-foreground">{t("Finish a training to see your overall progress here.")}</p>}
+        <p className="mt-3 text-xs text-muted-foreground">{t("Volume = repetitions × weight across all strength sets. Different exercises and deload weeks change the totals; a lower value does not automatically mean less progress. Cardio time includes warm-up and cool-down.")}</p>
+      </section>
       <section className={`${card} mb-4`}>
         <h2 className="mb-2 text-lg font-bold uppercase">{t("Improvements")}</h2>
         {improvements.length ? (
