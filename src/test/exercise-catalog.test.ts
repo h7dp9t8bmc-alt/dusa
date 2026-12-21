@@ -23,7 +23,7 @@ describe("muscle-group exercise selection", () => {
   });
   it("filters a muscle group by machine, cable, free-weight or bodyweight", () => {
     expect(exercisesForGroup("Chest", "machine").map((e) => e.name)).toEqual(["Chest press machine", "Pec deck", "Flat chest press machine", "Incline chest press machine", "Decline chest press machine"]);
-    expect(exercisesForGroup("Chest", "cable").map((e) => e.name)).toEqual(["Cable chest fly"]);
+    expect(exercisesForGroup("Chest", "cable").map((e) => e.name)).toEqual(["Cable chest fly", "High-to-low cable fly", "Mid-height cable fly", "Low-to-high cable fly", "Standing cable chest press", "Bench cable chest press"]);
     expect(exercisesForGroup("Chest", "free").map((e) => e.name)).toEqual(["Bench press", "Dumbbell bench press", "Incline bench press"]);
     expect(exercisesForGroup("Chest", "bodyweight").map((e) => e.name)).toEqual(["Push-up"]);
     expect(exercisesForGroup("Legs – front thighs", "machine").map((e) => e.name)).toEqual(["Leg press", "Leg extension", "Horizontal leg press", "45-degree leg press", "Hack squat machine", "Pendulum squat machine", "V-squat machine", "Belt squat machine"]);
@@ -46,6 +46,104 @@ describe("muscle-group exercise selection", () => {
     ["Abs", ["Abdominal crunch machine", "Torso rotation machine"]],
   ])("sorts the uploaded machine exercises into %s", (group, names) => {
     expect(exercisesForGroup(group as string, "machine").map((entry) => entry.name)).toEqual(expect.arrayContaining(names as string[]));
+  });
+  it.each([
+  [
+    "Chest",
+    [
+      "High-to-low cable fly",
+      "Mid-height cable fly",
+      "Low-to-high cable fly",
+      "Standing cable chest press",
+      "Bench cable chest press"
+    ]
+  ],
+  [
+    "Back muscles",
+    [
+      "Single-arm cable lat pulldown",
+      "Kneeling cable lat pulldown",
+      "Standing cable row",
+      "Straight-arm cable pulldown",
+      "Cable back extension",
+      "Lat pulldown",
+      "Seated cable row"
+    ]
+  ],
+  [
+    "Shoulders",
+    [
+      "Cable front raise",
+      "Cable reverse fly",
+      "Cable face pull",
+      "Cable shoulder press",
+      "Cable upright row",
+      "Cable shrug",
+      "Cable external rotation",
+      "Cable internal rotation",
+      "Cable lateral raise"
+    ]
+  ],
+  [
+    "Arms",
+    [
+      "Bar cable biceps curl",
+      "Rope cable biceps curl",
+      "Single-arm cable biceps curl",
+      "Rope cable hammer curl",
+      "Bayesian cable curl",
+      "Cable preacher curl",
+      "Cable reverse curl",
+      "Cable wrist curl",
+      "Cable wrist extension",
+      "Bar cable triceps pushdown",
+      "V-bar cable triceps pushdown",
+      "Rope cable triceps pushdown",
+      "Cable overhead triceps extension",
+      "Cable triceps kickback",
+      "Cross-body single-arm cable triceps extension",
+      "Cable biceps curl",
+      "Cable triceps pushdown"
+    ]
+  ],
+  [
+    "Hips & glutes",
+    [
+      "Cable hip adduction",
+      "Cable hip flexion",
+      "Cable glute kickback",
+      "Cable hip abduction"
+    ]
+  ],
+  [
+    "Legs – front thighs",
+    [
+      "Cable lunge",
+      "Ankle-strap cable leg extension",
+      "Cable squat"
+    ]
+  ],
+  [
+    "Legs – back thighs",
+    [
+      "Cable Romanian deadlift",
+      "Ankle-strap cable leg curl",
+      "Cable pull-through"
+    ]
+  ],
+  [
+    "Abs",
+    [
+      "Kneeling cable crunch",
+      "Cable woodchopper",
+      "Cable Pallof press",
+      "Cable side bend",
+      "Cable torso rotation"
+    ]
+  ]
+])("sorts the uploaded cable exercises into %s", (group, names) => {
+    expect(exercisesForGroup(group as string, "cable").map((entry) => entry.name)).toEqual(expect.arrayContaining(names as string[]));
+    for (const name of names) expect(exerciseCatalog.find((entry) => entry.name === name)?.group).toBe(group);
   });
   it("keeps every catalog name unique in each language", () => {
     expect(new Set(exerciseCatalog.map((entry) => entry.name)).size).toBe(exerciseCatalog.length);

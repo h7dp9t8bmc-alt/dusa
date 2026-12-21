@@ -59,3 +59,7 @@
 # Uploaded machine exercise list
 - [x] Add the supplied machine exercises and individual variants to the existing muscle groups, preserving existing exercises and plans.
 - [x] Check classification tests and the machine selection in the running app: 84 tests passed; all muscle groups, German/English and phone width checked without changing Testplan 1.
+
+# Uploaded cable exercise list
+- [x] Add all supplied cable exercises and individual variants to the existing body regions, without duplicating existing entries.
+ [x] Check classification tests and cable selection in the running app: 96 tests passed; all cable entries checked in German/English and phone width, without changing the owner’s plans.
