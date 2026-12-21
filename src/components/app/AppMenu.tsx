@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Languages, LayoutGrid, Link2, LogOut, Menu, Palette, Settings } from "lucide-react";
+import { Languages, LayoutGrid, Link2, LogOut, Menu, Palette, Settings, FileText, Mail, CircleHelp } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { accents } from "@/lib/preferences";
 import { supabase } from "@/integrations/supabase/client";
@@ -54,6 +54,11 @@ export function AppMenu({ onCustomize }: { onCustomize?: () => void }) {
       {onCustomize ? <Button variant="secondary" className="h-12 justify-start" onClick={() => { setOpen(false); onCustomize(); }}><LayoutGrid />{t("Customize home")}</Button> : <Button asChild variant="secondary" className="h-12 justify-start"><Link to="/home" search={{ customize: true }} onClick={() => setOpen(false)}><LayoutGrid />{t("Customize home")}</Link></Button>}
       <Button asChild variant="secondary" className="h-12 justify-start"><Link to="/connect" onClick={() => setOpen(false)}><Link2 />{t("Connect apps")}</Link></Button>
       <Button asChild variant="secondary" className="h-12 justify-start"><Link to="/settings" onClick={() => setOpen(false)}><Settings />{t("Settings")}</Link></Button>
+      <div className="grid gap-2 border-t border-border pt-3">
+        <Button asChild variant="secondary" className="h-12 justify-start"><Link to="/imprint" onClick={() => setOpen(false)}><FileText />{t("Imprint")}</Link></Button>
+        <Button asChild variant="secondary" className="h-12 justify-start"><Link to="/contact" onClick={() => setOpen(false)}><Mail />{t("Contact")}</Link></Button>
+        <Button asChild variant="secondary" className="h-12 justify-start"><Link to="/help" onClick={() => setOpen(false)}><CircleHelp />{t("Navigation help (FAQ)")}</Link></Button>
+      </div>
       <Button variant="ghost" className="h-12 justify-start border-t border-border text-destructive" onClick={signOut}><LogOut />{t("Sign out")}</Button>
     </DialogContent>
   </Dialog>;

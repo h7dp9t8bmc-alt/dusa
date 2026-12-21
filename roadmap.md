@@ -86,3 +86,8 @@
 # Overall training progress
 - [x] Add an overall completed-session view with volume, sets, reps and cardio minutes; retain the individual views.
 - [x] Check calculations and the running statistics page on desktop and phone: 125 tests passed; all four metrics, reload, German/English and full SQL totals with 1001 sets checked; own test data removed.
+
+# Menu information and navigation help
+- [x] Add separate menu entries and pages for imprint, contact and navigation questions, in German/English.
+- [x] Check menu navigation, question expansion and phone layout: all three pages, all ten FAQ toggles, German/English and public signed-out access checked; 125 tests passed.
+- [x] Use explicit placeholders for operator identity, address and contact email, as requested; no working contact action. Real details and legal review remain prerequisites for public operation, not part of this placeholder request.
