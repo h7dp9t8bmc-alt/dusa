@@ -23,7 +23,8 @@ function Plans() {
     <Screen>
       <AppHeader title={t("Plans")} back={{ to: "/home" }} />
       <Link to="/exercises" className="mb-3 flex h-14 items-center justify-center rounded-2xl bg-secondary text-lg font-bold uppercase">{t("Manage exercises")}</Link>
-      <Link to="/cycles" className="mb-4 flex h-14 items-center justify-center rounded-2xl bg-secondary text-lg font-bold uppercase">{t("Training cycles")}</Link>
+      <Link to="/cycles" className="mb-3 flex h-14 items-center justify-center rounded-2xl bg-secondary text-lg font-bold uppercase">{t("Training cycles")}</Link>
+      <Link to="/templates" className="mb-4 flex h-14 items-center justify-center rounded-2xl bg-secondary text-lg font-bold uppercase">{t("Ready-made plans")}</Link>
       <PlanImport />
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) add.mutate(name.trim()); }} className="mb-6 flex gap-2">
         <input value={name} onChange={(e) => setName(e.target.value)} placeholder={t("New plan name")} aria-label={t("New plan name")} className="h-14 min-w-0 flex-1 rounded-2xl border border-input bg-card px-4 text-lg outline-hidden" />

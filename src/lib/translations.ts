@@ -1,4 +1,10 @@
 export const german: Record<string, string> = {
+  "Ready-made plans": "Vorgefertigte Pläne", "Machines": "Geräte", "Cable": "Kabelzug", "Free weights": "Freigewichte", "Bodyweight": "Körpergewicht", "Mixed": "Gemischt",
+  "No split (full body)": "Kein Split (Ganzkörper)", "2-day split": "2er-Split", "3-day split": "3er-Split", "Full body": "Ganzkörper", "Push": "Push", "Pull": "Pull", "Legs": "Beine",
+  "Exercise type": "Übungsart", "Split": "Split", "Preview": "Vorschau", "Use template": "Vorlage übernehmen", "Creating…": "Wird angelegt…",
+  "Plan created from template": "Plan aus Vorlage angelegt", "plans created from template": "Pläne aus Vorlage angelegt",
+  "Choose goal, exercise type and split. The template becomes your own plan that you can change freely afterwards.": "Wähle Ziel, Übungsart und Split. Die Vorlage wird zu deinem eigenen Plan, den du danach frei verändern kannst.",
+  "Weights start at 0 kg – enter your own. Sets and repetitions are starting values within the range of the goal.": "Die Gewichte stehen auf 0 kg – trage deine eigenen ein. Sätze und Wiederholungen sind Startwerte im Bereich des Ziels.",
   "Imprint": "Impressum", "Contact": "Kontakt", "Navigation help (FAQ)": "Navigationshilfen (Fragen)",
   "[Operator name / company]": "[Name des Betreibers / Firma]", "[Street, number, postal code, city, country]": "[Straße, Hausnummer, PLZ, Ort, Land]",
   "Placeholder — not real contact details": "Platzhalter – keine echten Kontaktdaten", "Placeholder — not monitored. No message can be sent through this page yet.": "Platzhalter – nicht erreichbar. Über diese Seite kann noch keine Nachricht gesendet werden.",

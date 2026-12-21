@@ -22,6 +22,7 @@ import { Route as AuthenticatedHealthRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
+import { Route as AuthenticatedTemplatesRouteImport } from './routes/_authenticated/templates'
 import { Route as AuthenticatedCyclesIndexRouteImport } from './routes/_authenticated/cycles.index'
 import { Route as AuthenticatedCyclesCycleIdRouteImport } from './routes/_authenticated/cycles.$cycleId'
 import { Route as AuthenticatedPlansIndexRouteImport } from './routes/_authenticated/plans.index'
@@ -94,6 +95,11 @@ const AuthenticatedStatsRoute = AuthenticatedStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTemplatesRoute = AuthenticatedTemplatesRouteImport.update({
+  id: '/templates',
+  path: '/templates',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCyclesIndexRoute =
   AuthenticatedCyclesIndexRouteImport.update({
     id: '/cycles/',
@@ -149,6 +155,7 @@ export interface FileRoutesByFullPath {
   '/home': typeof AuthenticatedHomeRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/templates': typeof AuthenticatedTemplatesRoute
   '/cycles/$cycleId': typeof AuthenticatedCyclesCycleIdRoute
   '/plans/$planId': typeof AuthenticatedPlansPlanIdRoute
   '/cycles/': typeof AuthenticatedCyclesIndexRoute
@@ -170,6 +177,7 @@ export interface FileRoutesByTo {
   '/home': typeof AuthenticatedHomeRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/templates': typeof AuthenticatedTemplatesRoute
   '/cycles/$cycleId': typeof AuthenticatedCyclesCycleIdRoute
   '/plans/$planId': typeof AuthenticatedPlansPlanIdRoute
   '/cycles': typeof AuthenticatedCyclesIndexRoute
@@ -193,6 +201,7 @@ export interface FileRoutesById {
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/stats': typeof AuthenticatedStatsRoute
+  '/_authenticated/templates': typeof AuthenticatedTemplatesRoute
   '/_authenticated/cycles/$cycleId': typeof AuthenticatedCyclesCycleIdRoute
   '/_authenticated/plans/$planId': typeof AuthenticatedPlansPlanIdRoute
   '/_authenticated/cycles/': typeof AuthenticatedCyclesIndexRoute
@@ -216,6 +225,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/settings'
     | '/stats'
+    | '/templates'
     | '/cycles/$cycleId'
     | '/plans/$planId'
     | '/cycles/'
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
     | '/home'
     | '/settings'
     | '/stats'
+    | '/templates'
     | '/cycles/$cycleId'
     | '/plans/$planId'
     | '/cycles'
@@ -259,6 +270,7 @@ export interface FileRouteTypes {
     | '/_authenticated/home'
     | '/_authenticated/settings'
     | '/_authenticated/stats'
+    | '/_authenticated/templates'
     | '/_authenticated/cycles/$cycleId'
     | '/_authenticated/plans/$planId'
     | '/_authenticated/cycles/'
@@ -371,6 +383,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStatsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/templates': {
+      id: '/_authenticated/templates'
+      path: '/templates'
+      fullPath: '/templates'
+      preLoaderRoute: typeof AuthenticatedTemplatesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/cycles/': {
       id: '/_authenticated/cycles/'
       path: '/cycles'
@@ -430,6 +449,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStatsRoute: typeof AuthenticatedStatsRoute
+  AuthenticatedTemplatesRoute: typeof AuthenticatedTemplatesRoute
   AuthenticatedCyclesCycleIdRoute: typeof AuthenticatedCyclesCycleIdRoute
   AuthenticatedPlansPlanIdRoute: typeof AuthenticatedPlansPlanIdRoute
   AuthenticatedCyclesIndexRoute: typeof AuthenticatedCyclesIndexRoute
@@ -446,6 +466,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStatsRoute: AuthenticatedStatsRoute,
+  AuthenticatedTemplatesRoute: AuthenticatedTemplatesRoute,
   AuthenticatedCyclesCycleIdRoute: AuthenticatedCyclesCycleIdRoute,
   AuthenticatedPlansPlanIdRoute: AuthenticatedPlansPlanIdRoute,
   AuthenticatedCyclesIndexRoute: AuthenticatedCyclesIndexRoute,

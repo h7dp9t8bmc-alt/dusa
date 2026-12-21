@@ -58,3 +58,6 @@ use the editor.
 
 ## Calendar
 - Store only which plan is planned on which day (owner-only plan_days) and the plan color on the plan; compute the month grid, repeats and cycle weeks in pure helpers, so the calendar never duplicates plan or cycle data.
+
+## Plan templates
+- Build ready-made plans in the pure plan-templates helper from catalog exercise names and create them through the existing plan import; templates then are ordinary plans and need no table of their own.

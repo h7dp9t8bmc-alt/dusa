@@ -91,3 +91,6 @@
 - [x] Add separate menu entries and pages for imprint, contact and navigation questions, in German/English.
 - [x] Check menu navigation, question expansion and phone layout: all three pages, all ten FAQ toggles, German/English and public signed-out access checked; 125 tests passed.
 - [x] Use explicit placeholders for operator identity, address and contact email, as requested; no working contact action. Real details and legal review remain prerequisites for public operation, not part of this placeholder request.
+
+# Ready-made plan templates
+- [x] Third category under Plan training (130 tests passed; selecting, preview, taking over a 3-day split, editing and phone width checked, test plans removed): templates by goal, exercise type (incl. mixed) and split (none, 2, 3) that become editable plans.
