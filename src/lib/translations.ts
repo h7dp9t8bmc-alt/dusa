@@ -1,4 +1,6 @@
 export const german: Record<string, string> = {
+  "Hold a tile briefly, then drag it with your finger. Or drag the grip. Use the corner to resize.": "Halte eine Kachel kurz mit dem Finger fest und ziehe sie an die gewünschte Stelle. Alternativ ziehst du am Griff. Die Ecke ändert die Größe.",
+  "Hold and drag": "Festhalten und ziehen",
   "Drag tiles by the grip. Drag the corner to resize, or use the size buttons.": "Ziehe Kacheln am Griff an eine andere Stelle. Ziehe die Ecke zum Vergrößern oder Verkleinern – oder nutze die Größenknöpfe.",
   "Drag tile": "Kachel verschieben", "Resize tile": "Kachelgröße ändern", "Hidden tiles": "Ausgeblendete Kacheln", "Home layout saved": "Startseite gespeichert",
   "Choose by muscle group": "Nach Muskelgruppe auswählen", "Choose a body area, then a muscle group and an exercise.": "Wähle einen Körperbereich, dann eine Muskelgruppe und eine Übung.",

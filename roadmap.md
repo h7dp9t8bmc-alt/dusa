@@ -41,3 +41,7 @@
 # Direct home editing
 - [x] Replace the separate layout dialog with marked widgets, drag/reorder and resize controls directly on home; keep save/cancel and show/hide.
 - [x] Check mouse/touch editing, side-by-side tiles, saving and cancelling in the running app (settings requests stubbed to leave the owner's layout untouched).
+
+# Touch drag refinement
+- [x] Add hold-to-lift on tile surfaces and a floating tile that follows the finger, with edge scrolling and cancel cleanup.
+- [x] Verify hold, touch movement, dropping, scrolling and existing mouse/resize controls in the browser (settings writes stubbed to preserve the owner's layout); 72 tests passed.
