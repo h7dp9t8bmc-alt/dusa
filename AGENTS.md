@@ -50,3 +50,6 @@ use the editor.
 
 ## Health data
 - Keep health entries in the owner-only health_profiles table (one row per account) and validate them with the browser-safe health helper; never include them in plan exports, share links or device storage, because they are specially protected data.
+
+## Training cycles
+- Keep periodization rules (rep ranges, phase lengths, deload math, week calculation) in the pure cycles helper and derive weeks from the cycle start date and its phases instead of storing them; training screens read the running week through the shared cycle hook, so one rule change reaches every screen.

@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      cycle_phases: {
+        Row: {
+          created_at: string
+          cycle_id: string
+          deload_every: number
+          goal: string
+          id: string
+          position: number
+          user_id: string
+          weeks: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          cycle_id: string
+          deload_every: number
+          goal: string
+          id?: string
+          position: number
+          user_id?: string
+          weeks: number
+        }
+        Update: {
+          created_at?: string
+          cycle_id?: string
+          deload_every?: number
+          goal?: string
+          id?: string
+          position?: number
+          user_id?: string
+          weeks?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cycle_phases_cycle_id_fkey"
+            columns: ["cycle_id"]
+            isOneToOne: false
+            referencedRelation: "training_cycles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       exercises: {
         Row: {
           created_at: string
@@ -131,6 +173,31 @@ export type Database = {
           created_at?: string
           id?: string
           name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      training_cycles: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          start_date: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          start_date: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          start_date?: string
           user_id?: string
         }
         Relationships: []

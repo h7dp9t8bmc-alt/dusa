@@ -47,6 +47,19 @@ export const german: Record<string, string> = {
   "All fields are optional. Only you can see these entries.": "Alle Felder sind freiwillig. Nur du kannst diese Einträge sehen.", "These entries do not replace medical advice.": "Diese Einträge ersetzen keine ärztliche Beratung.",
   "Could not save your health data. Please try again.": "Deine Gesundheitsdaten konnten nicht gespeichert werden. Bitte versuche es erneut.",
   "Please enter a body weight between 20 and 400 kg and keep each text under 2000 characters.": "Bitte gib ein Körpergewicht zwischen 20 und 400 kg ein und halte jeden Text unter 2000 Zeichen.",
+  "Training cycles": "Trainingszyklen", "New cycle name": "Name des neuen Zyklus", "Start date": "Startdatum", "No cycles yet.": "Noch keine Zyklen.", "Cycle not found.": "Zyklus nicht gefunden.",
+  "A macrocycle is your long-term plan over 6 to 12 months. It is made of phases (mesocycles) of 4 to 8 weeks; every week is a microcycle.": "Ein Makrozyklus ist dein langfristiger Plan über 6 bis 12 Monate. Er besteht aus Phasen (Mesozyklen) von 4 bis 8 Wochen; jede Woche ist ein Mikrozyklus.",
+  "Macrocycle": "Makrozyklus", "Phases (mesocycles)": "Phasen (Mesozyklen)", "Weeks (microcycles)": "Wochen (Mikrozyklen)", "Phase": "Phase", "Week": "Woche", "weeks": "Wochen", "of": "von", "from": "ab",
+  "Maximal strength": "Maximalkraft", "Hypertrophy": "Hypertrophie", "Strength endurance": "Kraftausdauer", "Goal": "Ziel", "Length": "Dauer", "Deload": "Deload",
+  "Every 4th week": "Jede 4. Woche", "Every 5th week": "Jede 5. Woche", "Add phase": "Phase hinzufügen", "Remove phase": "Phase entfernen", "Delete cycle": "Zyklus löschen",
+  "Deload week": "Deload-Woche", "This week": "Diese Woche", "Running": "Läuft", "Not started yet": "Noch nicht gestartet", "Finished": "Beendet", "Deload in week": "Deload in Woche", "No deload": "Kein Deload",
+  "No phases yet. Add your first phase below.": "Noch keine Phasen. Füge unten deine erste Phase hinzu.", "Planned so far": "Bisher geplant",
+  "A macrocycle lasts 6 to 12 months, that is 26 to 52 weeks.": "Ein Makrozyklus dauert 6 bis 12 Monate, also 26 bis 52 Wochen.", "This is longer than 12 months.": "Das ist länger als 12 Monate.",
+  "Deload rules": "Deload-Regeln", "Half the sets, rounded up: 3 become 2, 5 become 3, 7 become 4.": "Sätze halbieren, aufgerundet: aus 3 werden 2, aus 5 werden 3, aus 7 werden 4.",
+  "Up to 10 % less weight.": "Bis zu 10 % weniger Gewicht.", "End every set with 3 to 5 reps in reserve, never train to failure.": "Jeden Satz mit 3 bis 5 Wiederholungen in Reserve beenden, nie bis zum Muskelversagen.", "Do not try new exercises.": "Keine neuen Übungen ausprobieren.",
+  "Could not save the cycle. Please try again.": "Der Zyklus konnte nicht gespeichert werden. Bitte versuche es erneut.", "Please enter a name and a start date.": "Bitte gib einen Namen und ein Startdatum ein.",
+  "Delete this cycle?": "Diesen Zyklus löschen?", "The cycle and all its phases will be deleted. Your plans and trainings stay.": "Der Zyklus und alle seine Phasen werden gelöscht. Deine Pläne und Trainings bleiben erhalten.",
+  "Sets reduced for the deload week": "Sätze für die Deload-Woche reduziert",
 };
 export type Language = "en" | "de";
 export function translate(language: Language, text: string) { return language === "de" ? german[text] ?? text : text; }

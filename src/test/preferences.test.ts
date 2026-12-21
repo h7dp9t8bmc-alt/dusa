@@ -6,13 +6,13 @@ describe("Personal settings", () => {
     const p = normalizePreferences({ language: "de", accent: "blue", home_layout: [
       { id: "stats", size: "large", visible: false }, { id: "stats", size: "small", visible: true },
     ] });
-    expect(p.home_layout.map((w) => w.id)).toEqual(["stats", "start", "plans", "calculator", "health"]);
+    expect(p.home_layout.map((w) => w.id)).toEqual(["stats", "start", "plans", "calculator", "health", "cycles"]);
     expect(p.home_layout[0]).toEqual({ id: "stats", size: "large", visible: false });
     expect(p.language).toBe("de"); expect(p.accent).toBe("blue");
   });
   it("moves a widget without changing its size or visibility", () => {
     const all = moveWidget(defaultLayout, "plans", -1);
-    expect(all.map((w) => w.id)).toEqual(["plans", "start", "stats", "calculator", "health"]);
+    expect(all.map((w) => w.id)).toEqual(["plans", "start", "stats", "calculator", "health", "cycles"]);
     expect(all[0]).toEqual(defaultLayout[1]);
     expect(moveWidget(defaultLayout, "start", -1)).toBe(defaultLayout);
   });

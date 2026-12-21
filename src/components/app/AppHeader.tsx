@@ -8,6 +8,7 @@ import type { ReactNode } from "react";
 export type BackTarget =
   | { to: "/home" }
   | { to: "/plans" }
+  | { to: "/cycles" }
   | { to: "/train/$trainingId"; params: { trainingId: string } };
 
 export function AppHeader({

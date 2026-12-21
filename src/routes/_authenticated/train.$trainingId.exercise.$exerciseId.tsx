@@ -10,6 +10,8 @@ import { lastEntry, formatDateTime, type SetRow } from "@/lib/workout";
 import { AppHeader, BottomBar, Screen } from "@/components/app/AppHeader";
 import { Button } from "@/components/ui/button";
 import { SetPicker } from "@/components/app/SetPicker";
+import { useCycleWeek } from "@/components/app/CycleBanner";
+import { deloadSets } from "@/lib/cycles";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/exercise/$exerciseId")({
   head: () => ({ meta: [{ title: "Exercise — RepLog" }, { name: "description", content: "Log your sets." }, { property: "og:title", content: "Exercise — RepLog" }, { property: "og:description", content: "Log your sets." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -28,6 +30,8 @@ function ExercisePage() {
   const planId = training.data?.plan_id ?? null;
   const plan = useQuery({ queryKey: keys.plan(planId ?? ""), queryFn: () => getPlan(planId ?? ""), enabled: !!planId });
   const history = useQuery({ queryKey: keys.exerciseHistory(exerciseId), queryFn: () => exerciseHistory(exerciseId) });
+  const cycle = useCycleWeek();
+  const deload = cycle.active?.week.deload ?? false;
   const [sets, setSets] = useState<Local[] | null>(null);
   const [editing, setEditing] = useState<{ index: number; focus: "reps" | "weight" } | null>(null);
   const editingSet = editing ? sets?.[editing.index] : undefined;
@@ -36,14 +40,16 @@ function ExercisePage() {
   const last = lastEntry(rows, trainingId);
 
   useEffect(() => {
-    if (sets || !history.data || training.isLoading || (planId && plan.isLoading)) return;
+    if (sets || !history.data || training.isLoading || cycle.loading || (planId && plan.isLoading)) return;
     const current = (history.data as (SetRow & { id: string })[]).filter((s) => s.training_id === trainingId).sort((a, b) => a.set_number - b.set_number);
     if (current.length) return setSets(current.map((s) => ({ id: s.id, reps: s.reps, weight: Number(s.weight), done: true })));
-    if (last.length) return setSets(last.map((s) => ({ reps: s.reps, weight: Number(s.weight), done: false })));
     const t = plan.data?.items.find((i) => i.exercise_id === exerciseId);
+    // Deload week: half the planned sets (rounded up), keeping the last reps and weights as a start.
+    if (deload && t) return setSets(Array.from({ length: deloadSets(t.target_sets) }, (_, i) => ({ reps: last[i]?.reps ?? t.target_reps, weight: Number(last[i]?.weight ?? t.target_weight), done: false })));
+    if (last.length) return setSets(last.map((s) => ({ reps: s.reps, weight: Number(s.weight), done: false })));
     if (t) return setSets(Array.from({ length: t.target_sets }, () => ({ reps: t.target_reps, weight: Number(t.target_weight), done: false })));
     setSets([{ reps: 10, weight: 0, done: false }]);
-  }, [sets, history.data, training.isLoading, plan.isLoading, plan.data, planId, last, trainingId, exerciseId]);
+  }, [sets, history.data, training.isLoading, plan.isLoading, plan.data, planId, last, trainingId, exerciseId, cycle.loading, deload]);
 
   const update = (i: number, patch: Partial<Local>) => setSets((s) => s?.map((x, j) => (j === i ? { ...x, ...patch } : x)) ?? null);
 

@@ -10,6 +10,8 @@ import { appendSupersetRound, interleaveSets, lastEntry, planBlocks, type Workou
 import { AppHeader, BottomBar, Screen } from "@/components/app/AppHeader";
 import { Button } from "@/components/ui/button";
 import { SetPicker } from "@/components/app/SetPicker";
+import { useCycleWeek } from "@/components/app/CycleBanner";
+import { deloadSets } from "@/lib/cycles";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/superset/$groupId")({
   head: () => ({ meta: [
@@ -29,25 +31,26 @@ function SupersetPage() {
   const training = useQuery({ queryKey: keys.training(trainingId), queryFn: () => getTraining(trainingId) });
   const planId = training.data?.plan_id;
   const plan = useQuery({ queryKey: keys.plan(planId ?? ""), queryFn: () => getPlan(planId ?? ""), enabled: !!planId });
+  const cycle = useCycleWeek();
   const block = planBlocks(plan.data?.items ?? []).find((item) => item.kind === "superset" && item.group === groupId);
-  if (training.isLoading || (planId && plan.isLoading)) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">{t("Loading…")}</p></Screen>;
+  if (training.isLoading || cycle.loading || (planId && plan.isLoading)) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">{t("Loading…")}</p></Screen>;
   if (training.error || plan.error || block?.kind !== "superset") return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p>{t("Superset not found in this training plan.")}</p></Screen>;
-  return <SupersetHistory key={`${trainingId}:${groupId}`} trainingId={trainingId} items={block.items} />;
+  return <SupersetHistory key={`${trainingId}:${groupId}`} trainingId={trainingId} items={block.items} deload={cycle.active?.week.deload ?? false} />;
 }
 
 type History = Awaited<ReturnType<typeof exerciseHistory>>;
 
-function SupersetHistory({ trainingId, items }: { trainingId: string; items: [PlanExercise, PlanExercise] }) {
+function SupersetHistory({ trainingId, items, deload }: { trainingId: string; items: [PlanExercise, PlanExercise]; deload: boolean }) {
   const { t } = usePreferences();
   const histories = useQueries({ queries: items.map((item) => ({ queryKey: keys.exerciseHistory(item.exercise_id), queryFn: () => exerciseHistory(item.exercise_id) })) });
   const a = histories[0];
   const b = histories[1];
   if (a?.error || b?.error) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p>{t("Could not load exercise history. Please try again.")}</p></Screen>;
   if (!a?.data || !b?.data) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">{t("Loading sets…")}</p></Screen>;
-  return <SupersetLogger trainingId={trainingId} items={items} histories={[a.data, b.data]} />;
+  return <SupersetLogger trainingId={trainingId} items={items} histories={[a.data, b.data]} deload={deload} />;
 }
 
-function SupersetLogger({ trainingId, items, histories }: { trainingId: string; items: [PlanExercise, PlanExercise]; histories: [History, History] }) {
+function SupersetLogger({ trainingId, items, histories, deload }: { trainingId: string; items: [PlanExercise, PlanExercise]; histories: [History, History]; deload: boolean }) {
   const { t } = usePreferences();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -56,7 +59,8 @@ function SupersetLogger({ trainingId, items, histories }: { trainingId: string; 
     const current = histories[side].filter((row) => row.training_id === trainingId);
     const last = previous[side] ?? [];
     const target = items[side];
-    const count = Math.max(target.target_sets, last.length, ...current.map((row) => row.set_number));
+    // Deload week: half the planned sets (rounded up) instead of the planned or last count.
+    const count = Math.max(deload ? deloadSets(target.target_sets) : Math.max(target.target_sets, last.length), ...current.map((row) => row.set_number));
     return Array.from({ length: count }, (_, index) => {
       const saved = current.find((row) => row.set_number === index + 1);
       if (saved) return { id: saved.id, reps: saved.reps, weight: Number(saved.weight), done: true };

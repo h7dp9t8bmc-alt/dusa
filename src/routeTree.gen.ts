@@ -18,6 +18,8 @@ import { Route as AuthenticatedHealthRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedStatsRouteImport } from './routes/_authenticated/stats'
+import { Route as AuthenticatedCyclesIndexRouteImport } from './routes/_authenticated/cycles.index'
+import { Route as AuthenticatedCyclesCycleIdRouteImport } from './routes/_authenticated/cycles.$cycleId'
 import { Route as AuthenticatedPlansIndexRouteImport } from './routes/_authenticated/plans.index'
 import { Route as AuthenticatedPlansPlanIdRouteImport } from './routes/_authenticated/plans.$planId'
 import { Route as AuthenticatedTrainTrainingIdIndexRouteImport } from './routes/_authenticated/train.$trainingId.index'
@@ -68,6 +70,18 @@ const AuthenticatedStatsRoute = AuthenticatedStatsRouteImport.update({
   path: '/stats',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCyclesIndexRoute =
+  AuthenticatedCyclesIndexRouteImport.update({
+    id: '/cycles/',
+    path: '/cycles/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCyclesCycleIdRoute =
+  AuthenticatedCyclesCycleIdRouteImport.update({
+    id: '/cycles/$cycleId',
+    path: '/cycles/$cycleId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedPlansIndexRoute = AuthenticatedPlansIndexRouteImport.update({
   id: '/plans/',
   path: '/plans/',
@@ -107,7 +121,9 @@ export interface FileRoutesByFullPath {
   '/home': typeof AuthenticatedHomeRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/cycles/$cycleId': typeof AuthenticatedCyclesCycleIdRoute
   '/plans/$planId': typeof AuthenticatedPlansPlanIdRoute
+  '/cycles/': typeof AuthenticatedCyclesIndexRoute
   '/plans/': typeof AuthenticatedPlansIndexRoute
   '/train/$trainingId/': typeof AuthenticatedTrainTrainingIdIndexRoute
   '/train/$trainingId/exercise/$exerciseId': typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
@@ -122,7 +138,9 @@ export interface FileRoutesByTo {
   '/home': typeof AuthenticatedHomeRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/stats': typeof AuthenticatedStatsRoute
+  '/cycles/$cycleId': typeof AuthenticatedCyclesCycleIdRoute
   '/plans/$planId': typeof AuthenticatedPlansPlanIdRoute
+  '/cycles': typeof AuthenticatedCyclesIndexRoute
   '/plans': typeof AuthenticatedPlansIndexRoute
   '/train/$trainingId': typeof AuthenticatedTrainTrainingIdIndexRoute
   '/train/$trainingId/exercise/$exerciseId': typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
@@ -139,7 +157,9 @@ export interface FileRoutesById {
   '/_authenticated/home': typeof AuthenticatedHomeRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/stats': typeof AuthenticatedStatsRoute
+  '/_authenticated/cycles/$cycleId': typeof AuthenticatedCyclesCycleIdRoute
   '/_authenticated/plans/$planId': typeof AuthenticatedPlansPlanIdRoute
+  '/_authenticated/cycles/': typeof AuthenticatedCyclesIndexRoute
   '/_authenticated/plans/': typeof AuthenticatedPlansIndexRoute
   '/_authenticated/train/$trainingId/': typeof AuthenticatedTrainTrainingIdIndexRoute
   '/_authenticated/train/$trainingId/exercise/$exerciseId': typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
@@ -156,7 +176,9 @@ export interface FileRouteTypes {
     | '/home'
     | '/settings'
     | '/stats'
+    | '/cycles/$cycleId'
     | '/plans/$planId'
+    | '/cycles/'
     | '/plans/'
     | '/train/$trainingId/'
     | '/train/$trainingId/exercise/$exerciseId'
@@ -171,7 +193,9 @@ export interface FileRouteTypes {
     | '/home'
     | '/settings'
     | '/stats'
+    | '/cycles/$cycleId'
     | '/plans/$planId'
+    | '/cycles'
     | '/plans'
     | '/train/$trainingId'
     | '/train/$trainingId/exercise/$exerciseId'
@@ -187,7 +211,9 @@ export interface FileRouteTypes {
     | '/_authenticated/home'
     | '/_authenticated/settings'
     | '/_authenticated/stats'
+    | '/_authenticated/cycles/$cycleId'
     | '/_authenticated/plans/$planId'
+    | '/_authenticated/cycles/'
     | '/_authenticated/plans/'
     | '/_authenticated/train/$trainingId/'
     | '/_authenticated/train/$trainingId/exercise/$exerciseId'
@@ -266,6 +292,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStatsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/cycles/': {
+      id: '/_authenticated/cycles/'
+      path: '/cycles'
+      fullPath: '/cycles/'
+      preLoaderRoute: typeof AuthenticatedCyclesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/cycles/$cycleId': {
+      id: '/_authenticated/cycles/$cycleId'
+      path: '/cycles/$cycleId'
+      fullPath: '/cycles/$cycleId'
+      preLoaderRoute: typeof AuthenticatedCyclesCycleIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/plans/': {
       id: '/_authenticated/plans/'
       path: '/plans'
@@ -310,7 +350,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedStatsRoute: typeof AuthenticatedStatsRoute
+  AuthenticatedCyclesCycleIdRoute: typeof AuthenticatedCyclesCycleIdRoute
   AuthenticatedPlansPlanIdRoute: typeof AuthenticatedPlansPlanIdRoute
+  AuthenticatedCyclesIndexRoute: typeof AuthenticatedCyclesIndexRoute
   AuthenticatedPlansIndexRoute: typeof AuthenticatedPlansIndexRoute
   AuthenticatedTrainTrainingIdIndexRoute: typeof AuthenticatedTrainTrainingIdIndexRoute
   AuthenticatedTrainTrainingIdExerciseExerciseIdRoute: typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
@@ -323,7 +365,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedStatsRoute: AuthenticatedStatsRoute,
+  AuthenticatedCyclesCycleIdRoute: AuthenticatedCyclesCycleIdRoute,
   AuthenticatedPlansPlanIdRoute: AuthenticatedPlansPlanIdRoute,
+  AuthenticatedCyclesIndexRoute: AuthenticatedCyclesIndexRoute,
   AuthenticatedPlansIndexRoute: AuthenticatedPlansIndexRoute,
   AuthenticatedTrainTrainingIdIndexRoute:
     AuthenticatedTrainTrainingIdIndexRoute,

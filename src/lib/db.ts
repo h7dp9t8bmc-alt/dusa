@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { phaseSchema, type Phase } from "@/lib/cycles";
 
 export type Exercise = { id: string; name: string };
 export type Plan = { id: string; name: string; created_at: string };
@@ -34,6 +35,7 @@ export const keys = {
   exerciseHistory: (id: string) => ["exercise-history", id] as const,
   openTraining: ["open-training"] as const,
   stats: ["stats"] as const,
+  cycles: ["cycles"] as const,
 };
 
 export async function listExercises(): Promise<Exercise[]> {
@@ -109,4 +111,48 @@ export async function exerciseHistory(exerciseId: string) {
       .order("completed_at", { ascending: false })
       .limit(100),
   );
+}
+
+export type CyclePhase = Phase & { id: string; position: number };
+export type Cycle = { id: string; name: string; start_date: string; phases: CyclePhase[] };
+
+/** All cycles of the account, newest start first, each with its phases in order. */
+export async function listCycles(): Promise<Cycle[]> {
+  const rows = check(
+    await supabase
+      .from("training_cycles")
+      .select("id,name,start_date,cycle_phases(id,position,goal,weeks,deload_every)")
+      .order("start_date", { ascending: false })
+      .order("id"),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    start_date: row.start_date,
+    phases: [...row.cycle_phases]
+      .sort((a, b) => a.position - b.position)
+      .flatMap((p) => {
+        const parsed = phaseSchema.safeParse(p);
+        return parsed.success ? [{ ...parsed.data, id: p.id, position: p.position }] : [];
+      }),
+  }));
+}
+
+export async function createCycle(input: { name: string; start_date: string }): Promise<{ id: string }> {
+  return check(await supabase.from("training_cycles").insert(input).select("id").single());
+}
+
+export async function deleteCycle(id: string): Promise<void> {
+  const { error } = await supabase.from("training_cycles").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function addCyclePhase(cycleId: string, position: number, phase: Phase): Promise<void> {
+  const { error } = await supabase.from("cycle_phases").insert({ cycle_id: cycleId, position, ...phaseSchema.parse(phase) });
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteCyclePhase(id: string): Promise<void> {
+  const { error } = await supabase.from("cycle_phases").delete().eq("id", id);
+  if (error) throw new Error(error.message);
 }
