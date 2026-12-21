@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { createExercise, getPlan, keys, listExercises, type PlanExercise } from "@/lib/db";
 import { movePlanBlock, planBlocks } from "@/lib/workout";
 import { AppHeader, Screen } from "@/components/app/AppHeader";
+import { ExerciseCatalog } from "@/components/app/ExerciseCatalog";
+import { exerciseLabel, matchingExercise, type CatalogExercise } from "@/lib/exercise-catalog";
 import { PlanExport } from "@/components/app/PlanTransfer";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
@@ -18,13 +20,14 @@ export const Route = createFileRoute("/_authenticated/plans/$planId")({
 });
 
 function PlanEdit() {
-  const { t } = usePreferences();
+  const { t, preferences } = usePreferences();
   const { planId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const plan = useQuery({ queryKey: keys.plan(planId), queryFn: () => getPlan(planId) });
   const exercises = useQuery({ queryKey: keys.exercises, queryFn: listExercises });
   const [newEx, setNewEx] = useState("");
+  const [adding, setAdding] = useState(false);
   const [supersetsOpen, setSupersetsOpen] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [savingSuperset, setSavingSuperset] = useState(false);
@@ -34,13 +37,27 @@ function PlanEdit() {
 
   async function addExercise(id: string) {
     const position = Math.max(-1, ...(plan.data?.items ?? []).map((item) => item.position)) + 1;
-    await run(supabase.from("plan_exercises").insert({ plan_id: planId, exercise_id: id, position }));
+    const { error } = await supabase.from("plan_exercises").insert({ plan_id: planId, exercise_id: id, position });
+    if (error) throw new Error(error.message);
+    await refresh();
   }
-  async function addNew() {
-    if (!newEx.trim()) return;
-    const ex = await createExercise(newEx.trim()).catch((e: Error) => { toast.error(e.message); return null; });
-    if (!ex) return;
-    setNewEx(""); qc.invalidateQueries({ queryKey: keys.exercises }); await addExercise(ex.id);
+  async function selectExercise(entry: CatalogExercise | string) {
+    if (adding || !plan.data || !exercises.data) return;
+    setAdding(true);
+    try {
+      const name = typeof entry === "string" ? entry.trim() : entry.name;
+      if (!name) return;
+      const existing = typeof entry === "string"
+        ? exercises.data.find((exercise) => exercise.name.trim().toLowerCase() === name.toLowerCase())
+        : matchingExercise(entry, exercises.data);
+      if (existing && used.has(existing.id)) return;
+      const exercise = existing ?? await createExercise(name);
+      await qc.invalidateQueries({ queryKey: keys.exercises });
+      await addExercise(exercise.id);
+      if (typeof entry === "string") setNewEx("");
+    } catch {
+      toast.error(t("Could not add exercise. Please try again."));
+    } finally { setAdding(false); }
   }
   async function del() {
     const { error } = await supabase.from("plans").delete().eq("id", planId);
@@ -99,7 +116,7 @@ function PlanEdit() {
       <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <span className="flex min-w-0 items-center gap-2">
           {tag ? <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary font-display font-bold text-primary-foreground">{tag}</span> : null}
-          <span className="truncate text-lg font-semibold">{i.exercises?.name}</span>
+          <span className="truncate text-lg font-semibold">{exerciseLabel(i.exercises?.name ?? "", preferences.language)}</span>
         </span>
         <button aria-label={t("Remove")} onClick={() => remove(i)} className="text-muted-foreground"><Trash2 className="h-5 w-5" /></button>
       </div>
@@ -144,13 +161,15 @@ function PlanEdit() {
         })}
       </ul>
       <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">{t("Add exercise")}</h2>
+      <ExerciseCatalog exercises={exercises.data ?? []} used={used} busy={adding} ready={!!plan.data && !!exercises.data} onSelect={selectExercise} />
+      <h3 className="mb-2 font-semibold">{t("Your own exercises")}</h3>
       <div className="mb-3 flex gap-2">
         <input value={newEx} onChange={(e) => setNewEx(e.target.value)} placeholder={t("New exercise name")} aria-label={t("New exercise name")} className="h-12 min-w-0 flex-1 rounded-2xl border border-input bg-card px-4 outline-hidden" />
-        <button onClick={addNew} className="h-12 rounded-2xl bg-primary px-4 font-bold text-primary-foreground">{t("Add")}</button>
+        <button disabled={adding || !newEx.trim() || !plan.data || !exercises.data} onClick={() => selectExercise(newEx)} className="h-12 rounded-2xl bg-primary px-4 font-bold text-primary-foreground">{t("Add")}</button>
       </div>
       <div className="flex flex-wrap gap-2">
         {exercises.data?.filter((e) => !used.has(e.id)).map((e) => (
-          <button key={e.id} onClick={() => addExercise(e.id)} className="rounded-full bg-secondary px-4 py-2">+ {e.name}</button>
+          <button key={e.id} disabled={adding || !plan.data} onClick={() => selectExercise(e.name)} className="rounded-full bg-secondary px-4 py-2">+ {exerciseLabel(e.name, preferences.language)}</button>
         ))}
       </div>
       <Dialog open={supersetsOpen} onOpenChange={(open) => { setSupersetsOpen(open); if (!open) setSelected([]); }}>

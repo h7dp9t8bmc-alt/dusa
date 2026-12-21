@@ -1,0 +1,40 @@
+import { Check, Plus } from "lucide-react";
+import { usePreferences } from "@/components/app/PreferencesProvider";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { bodyAreas, exercisesForGroup, matchingExercise, type CatalogExercise } from "@/lib/exercise-catalog";
+import type { Exercise } from "@/lib/db";
+
+export function ExerciseCatalog({ exercises, used, busy, ready, onSelect }: {
+  exercises: Exercise[]; used: Set<string>; busy: boolean; ready: boolean;
+  onSelect: (entry: CatalogExercise) => Promise<void>;
+}) {
+  const { t, preferences } = usePreferences();
+  return <section aria-label={t("Choose by muscle group")} className="mb-5">
+    <p className="mb-3 text-sm text-muted-foreground">{t("Choose a body area, then a muscle group and an exercise.")}</p>
+    <Accordion type="single" collapsible className="space-y-2">
+      {bodyAreas.map((area) => <AccordionItem key={area.name} value={area.name} className="rounded-2xl border border-border bg-card px-4">
+        <AccordionTrigger className="text-base font-bold">{t(area.name)}</AccordionTrigger>
+        <AccordionContent>
+          <Accordion type="single" collapsible>
+            {area.groups.map((group) => <AccordionItem key={group} value={group}>
+              <AccordionTrigger>{t(group)}</AccordionTrigger>
+              <AccordionContent className="space-y-2">
+                {exercisesForGroup(group).map((entry) => {
+                  const existing = matchingExercise(entry, exercises);
+                  const added = !!existing && used.has(existing.id);
+                  const name = preferences.language === "de" ? entry.de : entry.name;
+                  return <button key={entry.name} disabled={busy || !ready || added} onClick={() => onSelect(entry)}
+                    aria-label={`${t(added ? "In plan" : "Add")}: ${name}`}
+                    className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl bg-secondary px-3 py-2 text-left disabled:opacity-50">
+                    <span className="min-w-0 break-words">{name}</span>
+                    {added ? <Check className="h-5 w-5 shrink-0 text-primary" /> : <Plus className="h-5 w-5 shrink-0" />}
+                  </button>;
+                })}
+              </AccordionContent>
+            </AccordionItem>)}
+          </Accordion>
+        </AccordionContent>
+      </AccordionItem>)}
+    </Accordion>
+  </section>;
+}

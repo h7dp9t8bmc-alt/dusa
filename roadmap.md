@@ -18,3 +18,7 @@
 # Later (asked for the future)
 - [ ] Connect with the iPhone Health app and the Android equivalent (needs a phone app).
 - [ ] Let an AI adapt the training plan to the entered health data.
+
+# Exercise selection
+- [x] Add upper/lower body, muscle groups and exercise suggestions in every plan editor.
+- [x] Verify selecting and saving suggestions, duplicate protection and both languages.
