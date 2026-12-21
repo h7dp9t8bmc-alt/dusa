@@ -18,7 +18,7 @@ export function PlanPreview({ document }: { document: PlanDocument }) {
     <ol className="divide-y divide-border">
       {document.exercises.map((exercise, index) => <li key={index} className="flex min-w-0 items-center justify-between gap-3 py-3">
         <span className="min-w-0 break-words font-semibold">{index + 1}. {exercise.name}</span>
-        <span className="shrink-0 text-right text-sm text-muted-foreground">{exercise.sets} × {exercise.reps}<br />{exercise.weight} kg</span>
+        <span className="shrink-0 text-right text-sm text-muted-foreground">{exercise.duration_minutes ? `${exercise.duration_minutes} min` : <>{exercise.sets} × {exercise.reps}<br />{exercise.weight} kg</>}</span>
       </li>)}
     </ol>
   </section>;

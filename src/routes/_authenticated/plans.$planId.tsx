@@ -10,7 +10,7 @@ import { movePlanBlock, planBlocks } from "@/lib/workout";
 import { AppHeader, Screen } from "@/components/app/AppHeader";
 import { ExerciseCatalog } from "@/components/app/ExerciseCatalog";
 import { planColorNames, planColors, planColorValue, toPlanColor } from "@/lib/calendar";
-import { exerciseLabel, matchingExercise, type CatalogExercise } from "@/lib/exercise-catalog";
+import { cardioEntry, exerciseLabel, matchingExercise, parseMinutes, type CardioExercise, type CatalogExercise } from "@/lib/exercise-catalog";
 import { PlanExport } from "@/components/app/PlanTransfer";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
@@ -36,13 +36,13 @@ function PlanEdit() {
   const refresh = () => qc.invalidateQueries({ queryKey: keys.plan(planId) });
   const run = async (p: PromiseLike<{ error: { message: string } | null }>) => { const { error } = await p; if (error) toast.error(error.message); refresh(); };
 
-  async function addExercise(id: string) {
+  async function addExercise(id: string, duration?: number) {
     const position = Math.max(-1, ...(plan.data?.items ?? []).map((item) => item.position)) + 1;
-    const { error } = await supabase.from("plan_exercises").insert({ plan_id: planId, exercise_id: id, position });
+    const { error } = await supabase.from("plan_exercises").insert({ plan_id: planId, exercise_id: id, position, ...(duration === undefined ? {} : { duration_minutes: duration, target_sets: 1, target_reps: 1, target_weight: 0 }) });
     if (error) throw new Error(error.message);
     await refresh();
   }
-  async function selectExercise(entry: CatalogExercise | string) {
+  async function selectExercise(entry: CatalogExercise | CardioExercise | string, duration?: number) {
     if (adding || !plan.data || !exercises.data) return;
     setAdding(true);
     try {
@@ -54,7 +54,8 @@ function PlanEdit() {
       if (existing && used.has(existing.id)) return;
       const exercise = existing ?? await createExercise(name);
       await qc.invalidateQueries({ queryKey: keys.exercises });
-      await addExercise(exercise.id);
+      const timed = cardioEntry(name);
+      await addExercise(exercise.id, duration ?? (timed ? 5 : undefined));
       if (typeof entry === "string") setNewEx("");
     } catch {
       toast.error(t("Could not add exercise. Please try again."));
@@ -67,7 +68,7 @@ function PlanEdit() {
   }
   const used = new Set(plan.data?.items.map((i) => i.exercise_id));
   const blocks = planBlocks(plan.data?.items ?? []);
-  const available = (plan.data?.items ?? []).filter((item) => !item.superset_group);
+  const available = (plan.data?.items ?? []).filter((item) => !item.superset_group && !item.duration_minutes);
   async function move(index: number, direction: -1 | 1) {
     if (!plan.data || savingOrder || savingSuperset) return;
     const items = movePlanBlock(plan.data.items, index, direction);
@@ -121,13 +122,19 @@ function PlanEdit() {
         </span>
         <button aria-label={t("Remove")} onClick={() => remove(i)} className="text-muted-foreground"><Trash2 className="h-5 w-5" /></button>
       </div>
-      <div className="grid grid-cols-3 gap-2 text-center text-xs uppercase text-muted-foreground">
+      {i.duration_minutes ? <label className="block text-xs uppercase text-muted-foreground">{t("Duration (minutes)")}
+        <input key={i.duration_minutes} inputMode="decimal" defaultValue={String(i.duration_minutes)} onBlur={(e) => {
+          const minutes = parseMinutes(e.target.value);
+          if (minutes === null) { toast.error(t("Enter a duration greater than 0 and up to 600 minutes.")); e.target.value = String(i.duration_minutes); return; }
+          void run(supabase.from("plan_exercises").update({ duration_minutes: minutes }).eq("id", i.id));
+        }} className={num} />
+      </label> : <div className="grid grid-cols-3 gap-2 text-center text-xs uppercase text-muted-foreground">
         {(["target_sets", "target_reps", "target_weight"] as const).map((f) => (
           <label key={f}>{f === "target_sets" ? t("Sets") : f === "target_reps" ? t("Reps") : t("Kg")}
             <input inputMode="decimal" defaultValue={String(i[f])} onBlur={(e) => { const n = Number(e.target.value.replace(",", ".")); if (!Number.isNaN(n)) run(supabase.from("plan_exercises").update(f === "target_sets" ? { target_sets: n } : f === "target_reps" ? { target_reps: n } : { target_weight: n }).eq("id", i.id)); }} className={num} />
           </label>
         ))}
-      </div>
+      </div>}
     </div>
   );
   const num = "h-11 w-full rounded-lg bg-muted text-center font-display text-lg font-bold outline-hidden";
@@ -174,7 +181,7 @@ function PlanEdit() {
         })}
       </ul>
       <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">{t("Add exercise")}</h2>
-      <ExerciseCatalog exercises={exercises.data ?? []} used={used} busy={adding} ready={!!plan.data && !!exercises.data} onSelect={selectExercise} />
+      <ExerciseCatalog exercises={exercises.data ?? []} used={used} busy={adding} ready={!!plan.data && !!exercises.data} onSelect={selectExercise} onSelectCardio={selectExercise} />
       <h3 className="mb-2 font-semibold">{t("Your own exercises")}</h3>
       <div className="mb-3 flex gap-2">
         <input value={newEx} onChange={(e) => setNewEx(e.target.value)} placeholder={t("New exercise name")} aria-label={t("New exercise name")} className="h-12 min-w-0 flex-1 rounded-2xl border border-input bg-card px-4 outline-hidden" />

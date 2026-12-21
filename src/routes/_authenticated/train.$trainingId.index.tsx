@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { CycleBanner, useCycleWeek } from "@/components/app/CycleBanner";
 import { deloadMinWeight, deloadSets } from "@/lib/cycles";
 import { isoDay, planColorValue, toPlanColor } from "@/lib/calendar";
+import { cardioEntry, exerciseLabel } from "@/lib/exercise-catalog";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/")({
   validateSearch: (s: Record<string, unknown>): { choose?: boolean } =>
@@ -104,7 +105,7 @@ function ChoosePlan({ trainingId }: { trainingId: string }) {
 }
 
 function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string; planId: string | null; startedAt: string }) {
-  const { t } = usePreferences();
+  const { t, preferences } = usePreferences();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
@@ -161,11 +162,11 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
           className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl p-4 text-left ${n ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"}`}
         >
           <div className="min-w-0">
-            <div className="truncate text-lg font-semibold">{name}</div>
+            <div className="truncate text-lg font-semibold">{exerciseLabel(name, preferences.language)}</div>
             {sub ? <div className="text-sm text-muted-foreground">{sub}</div> : null}
           </div>
           {n ? (
-            <span className="flex items-center gap-1 text-sm font-bold text-primary"><Check className="h-5 w-5" />{n} {t("sets")}</span>
+            <span className="flex items-center gap-1 text-sm font-bold text-primary"><Check className="h-5 w-5" />{cardioEntry(name) ? t("Done") : `${n} ${t("sets")}`}</span>
           ) : (
             <ChevronRight className="h-6 w-6 text-muted-foreground" />
           )}
@@ -187,7 +188,7 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
             {planItems.map((block) => {
               if (block.kind === "single") {
                 const i = block.item;
-                return row(i.exercise_id, i.exercises?.name ?? "", `${targetSets(i.target_sets)} × ${i.target_reps} @ ${targetWeight(i.target_weight)} kg`);
+                return row(i.exercise_id, i.exercises?.name ?? "", i.duration_minutes ? `${i.duration_minutes} min` : `${targetSets(i.target_sets)} × ${i.target_reps} @ ${targetWeight(i.target_weight)} kg`);
               }
               const counts = block.items.map((item) => doneCount.get(item.exercise_id) ?? 0);
               const complete = block.items.every((item, index) => (counts[index] ?? 0) >= targetSets(item.target_sets));

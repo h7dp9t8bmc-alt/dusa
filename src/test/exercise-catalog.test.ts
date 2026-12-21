@@ -1,7 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { bodyAreas, exerciseTypes, exercisesForGroup, matchingExercise, exerciseCatalog, exerciseLabel } from "@/lib/exercise-catalog";
+import { bodyAreas, exerciseTypes, exercisesForGroup, matchingExercise, exerciseCatalog, exerciseLabel, cardioCatalog, cardioDevices, cardioEntry, parseMinutes } from "@/lib/exercise-catalog";
 
 describe("muscle-group exercise selection", () => {
+  it("offers each cardio device independently for warm-up and cool-down", () => {
+    for (const device of cardioDevices) {
+      expect(cardioCatalog.filter((entry) => entry.name.endsWith(` · ${device.name}`)).map((entry) => entry.phase)).toEqual(["Warm-up", "Cool-down"]);
+    }
+    expect(cardioEntry("Warm-up · Laufband")?.name).toBe("Warm-up · Treadmill");
+    expect(exerciseLabel("Cool-down · Stationary bike", "de")).toBe("Cool-down · Fahrradergometer");
+    expect(cardioEntry("Bench press")).toBeUndefined();
+  });
+  it("accepts minutes with a decimal comma but rejects empty, zero, negative or invalid durations", () => {
+    expect(parseMinutes("7,5")).toBe(7.5);
+    expect(parseMinutes("10")).toBe(10);
+    for (const value of ["", "0", "-5", "601", "abc", "Infinity"]) expect(parseMinutes(value)).toBeNull();
+  });
   it("offers the four requested exercise types for both body areas", () => {
     expect(exerciseTypes.map((type) => type.name)).toEqual(["Machine exercises", "Cable exercises", "Free-weight exercises", "Bodyweight exercises"]);
     for (const area of bodyAreas) for (const type of exerciseTypes) {

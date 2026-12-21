@@ -13,6 +13,7 @@ export type PlanExercise = {
   target_reps: number;
   target_weight: number;
   superset_group: string | null;
+  duration_minutes?: number | null;
   exercises: { name: string } | null;
 };
 export type Training = {
@@ -60,7 +61,7 @@ export async function getPlan(id: string): Promise<{ plan: Plan; items: PlanExer
   const items = check(
     await supabase
       .from("plan_exercises")
-      .select("id,plan_id,exercise_id,position,target_sets,target_reps,target_weight,superset_group,exercises(name)")
+      .select("id,plan_id,exercise_id,position,target_sets,target_reps,target_weight,superset_group,duration_minutes,exercises(name)")
       .eq("plan_id", id)
       .order("position"),
   ) as PlanExercise[];
@@ -99,7 +100,7 @@ export async function listTrainingSets(trainingId: string) {
   return check(
     await supabase
       .from("training_sets")
-      .select("id,training_id,exercise_id,set_number,reps,weight,completed_at")
+      .select("id,training_id,exercise_id,set_number,reps,weight,completed_at,duration_minutes")
       .eq("training_id", trainingId)
       .order("set_number"),
   );
@@ -109,7 +110,7 @@ export async function exerciseHistory(exerciseId: string) {
   return check(
     await supabase
       .from("training_sets")
-      .select("id,training_id,exercise_id,set_number,reps,weight,completed_at")
+      .select("id,training_id,exercise_id,set_number,reps,weight,completed_at,duration_minutes")
       .eq("exercise_id", exerciseId)
       .order("completed_at", { ascending: false })
       .limit(100),

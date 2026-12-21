@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 // Fixed exercise selection; only selected exercises become account-owned rows.
 export const bodyAreas = [
   { name: "Upper body", groups: ["Chest", "Back muscles", "Shoulders", "Arms", "Abs"] },
@@ -103,14 +105,38 @@ const entries = [
 export const exerciseCatalog = entries.map(([group, name, de, type]) => ({ group, name, de, type }));
 export type CatalogExercise = (typeof exerciseCatalog)[number];
 const normalize = (name: string) => name.trim().toLocaleLowerCase();
+export const cardioDevices = [
+  { name: "Treadmill", de: "Laufband" },
+  { name: "Stationary bike", de: "Fahrradergometer" },
+  { name: "Recumbent bike", de: "Liegeergometer" },
+  { name: "Elliptical trainer", de: "Crosstrainer" },
+  { name: "Rowing machine", de: "Ruderergometer" },
+  { name: "Stair climber", de: "Stairmaster / Treppensteiger" },
+  { name: "Air bike", de: "Air Bike" },
+  { name: "Ski ergometer", de: "Ski-Ergometer" },
+] as const;
+export const cardioPhases = ["Warm-up", "Cool-down"] as const;
+export type CardioPhase = (typeof cardioPhases)[number];
+export const durationSchema = z.number().positive().max(600);
+export function parseMinutes(value: string): number | null {
+  const parsed = durationSchema.safeParse(Number(value.trim().replace(",", ".")));
+  return parsed.success ? parsed.data : null;
+}
+export const cardioCatalog = cardioPhases.flatMap((phase) => cardioDevices.map((device) => ({
+  name: `${phase} · ${device.name}`, de: `${phase} · ${device.de}`, phase,
+})));
+export type CardioExercise = (typeof cardioCatalog)[number];
+export function cardioEntry(name: string) {
+  return cardioCatalog.find((entry) => normalize(entry.name) === normalize(name) || normalize(entry.de) === normalize(name));
+}
 export function catalogEntry(name: string) {
   return exerciseCatalog.find((entry) => normalize(entry.name) === normalize(name) || normalize(entry.de) === normalize(name));
 }
 export function exerciseLabel(name: string, language: "en" | "de") {
-  const entry = catalogEntry(name);
+  const entry = catalogEntry(name) ?? cardioEntry(name);
   return entry ? language === "de" ? entry.de : entry.name : name;
 }
-export function matchingExercise<T extends { name: string }>(entry: CatalogExercise, exercises: readonly T[]) {
+export function matchingExercise<T extends { name: string }>(entry: { name: string; de: string }, exercises: readonly T[]) {
   return exercises.find((exercise) => normalize(exercise.name) === normalize(entry.name) || normalize(exercise.name) === normalize(entry.de));
 }
 export function exercisesForGroup(group: string, type?: ExerciseType) {

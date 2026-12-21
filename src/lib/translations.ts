@@ -1,4 +1,7 @@
 export const german: Record<string, string> = {
+  "Warm-up/Cool-down": "Warm-up/Cool-down", "Warm-up": "Warm-up", "Cool-down": "Cool-down",
+  "Duration (minutes)": "Dauer (Minuten)", "Enter a duration greater than 0 and up to 600 minutes.": "Gib eine Dauer über 0 und bis zu 600 Minuten ein.",
+  "Cardio done": "Cardio erledigt", "Could not save duration.": "Dauer konnte nicht gespeichert werden.",
   "Machine exercises": "Geräteübungen", "Cable exercises": "Kabelzugübungen", "Free-weight exercises": "Freigewichtsübungen", "Bodyweight exercises": "Körpergewichtsübungen",
   "Choose a body area, an exercise type, then a muscle group and an exercise.": "Wähle einen Körperbereich, die Trainingsart, dann eine Muskelgruppe und eine Übung.",
   "No exercises in this selection yet. You can still add your own exercise below.": "Für diese Auswahl gibt es noch keine Übungen im Katalog. Eine eigene Übung kannst du unten weiterhin hinzufügen.",

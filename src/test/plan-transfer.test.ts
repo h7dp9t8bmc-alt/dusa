@@ -7,6 +7,19 @@ const document: PlanDocument = { version: 1, name: "Push & Pull", exercises: [
 ] };
 
 describe("JSON plan transfer", () => {
+  it("preserves cardio minutes in exports and sharing links without replacing them with reps", () => {
+    const timed = planDocument({ id: "p", name: "Cardio", created_at: "2026-12-21", color: "lime" }, [{
+      id: "i", plan_id: "p", exercise_id: "e", position: 0, target_sets: 1, target_reps: 1, target_weight: 0,
+      superset_group: null, duration_minutes: 7.5, exercises: { name: "Warm-up · Treadmill" },
+    }]);
+    expect(parsePlan(sharePlanUrl(timed, "https://example.com")).exercises[0]?.duration_minutes).toBe(7.5);
+    expect(parsePlan(serializePlan(timed))).toEqual(timed);
+  });
+  it("rejects invalid durations and cardio supersets on import", () => {
+    for (const fields of [{ duration_minutes: 0 }, { duration_minutes: -1 }, { duration_minutes: 601 }, { duration_minutes: 5, superset: 0 }]) {
+      expect(() => parsePlan(JSON.stringify({ version: 1, name: "Cardio", exercises: [{ name: "Warm-up · Treadmill", sets: 1, reps: 1, weight: 0, ...fields }] }))).toThrow();
+    }
+  });
   it("preserves ordered exercises, sets, reps and fractional weights in JSON", () => {
     expect(parsePlan(serializePlan(document))).toEqual(document);
   });

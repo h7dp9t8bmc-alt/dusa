@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { SetPicker } from "@/components/app/SetPicker";
 import { useCycleWeek } from "@/components/app/CycleBanner";
 import { deloadDraft } from "@/lib/cycles";
+import { cardioEntry, exerciseLabel, parseMinutes } from "@/lib/exercise-catalog";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/exercise/$exerciseId")({
   head: () => ({ meta: [{ title: "Exercise — RepLog" }, { name: "description", content: "Log your sets." }, { property: "og:title", content: "Exercise — RepLog" }, { property: "og:description", content: "Log your sets." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/train/$trainingId/exercise
 type Local = { id?: string; reps: number; weight: number; done: boolean };
 
 function ExercisePage() {
-  const { t } = usePreferences();
+  const { t, preferences } = usePreferences();
   const { trainingId, exerciseId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -36,11 +37,13 @@ function ExercisePage() {
   const [editing, setEditing] = useState<{ index: number; focus: "reps" | "weight" } | null>(null);
   const editingSet = editing ? sets?.[editing.index] : undefined;
   const name = exercises.data?.find((e) => e.id === exerciseId)?.name ?? t("Exercise");
+  const planned = plan.data?.items.find((item) => item.exercise_id === exerciseId);
+  const timed = !!cardioEntry(name) || !!planned?.duration_minutes;
   const rows = (history.data ?? []) as SetRow[] & { id: string }[];
   const last = lastEntry(rows, trainingId);
 
   useEffect(() => {
-    if (sets || !history.data || training.isLoading || cycle.loading || (planId && plan.isLoading)) return;
+    if (timed || sets || !history.data || training.isLoading || cycle.loading || (planId && plan.isLoading)) return;
     const current = (history.data as (SetRow & { id: string })[]).filter((s) => s.training_id === trainingId).sort((a, b) => a.set_number - b.set_number);
     if (current.length) return setSets(current.map((s) => ({ id: s.id, reps: s.reps, weight: Number(s.weight), done: true })));
     const t = plan.data?.items.find((i) => i.exercise_id === exerciseId);
@@ -50,7 +53,7 @@ function ExercisePage() {
     if (last.length) return setSets(last.map((s) => ({ reps: s.reps, weight: Number(s.weight), done: false })));
     if (t) return setSets(Array.from({ length: t.target_sets }, () => ({ reps: t.target_reps, weight: Number(t.target_weight), done: false })));
     setSets([{ reps: 10, weight: 0, done: false }]);
-  }, [sets, history.data, training.isLoading, plan.isLoading, plan.data, planId, last, trainingId, exerciseId, cycle.loading, deload]);
+  }, [timed, sets, history.data, training.isLoading, plan.isLoading, plan.data, planId, last, trainingId, exerciseId, cycle.loading, deload]);
 
   const update = (i: number, patch: Partial<Local>) => setSets((s) => s?.map((x, j) => (j === i ? { ...x, ...patch } : x)) ?? null);
 
@@ -69,6 +72,11 @@ function ExercisePage() {
     }
     qc.invalidateQueries({ queryKey: keys.trainingSets(trainingId) });
     qc.invalidateQueries({ queryKey: keys.exerciseHistory(exerciseId) });
+  }
+
+  if (timed) {
+    if (!history.data || training.isLoading || (planId && plan.isLoading)) return <Screen><p>{t("Loading…")}</p></Screen>;
+    return <TimedExercise key={`${trainingId}-${exerciseId}`} trainingId={trainingId} exerciseId={exerciseId} name={exerciseLabel(name, preferences.language)} plannedMinutes={Number(planned?.duration_minutes ?? 5)} history={history.data} />;
   }
 
   return (
@@ -117,4 +125,44 @@ function ExercisePage() {
       ) : null}
     </Screen>
   );
+}
+
+function TimedExercise({ trainingId, exerciseId, name, plannedMinutes, history }: {
+  trainingId: string; exerciseId: string; name: string; plannedMinutes: number;
+  history: { id: string; training_id: string; duration_minutes: number | null; completed_at: string }[];
+}) {
+  const { t } = usePreferences();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const current = history.find((row) => row.training_id === trainingId && row.duration_minutes !== null);
+  const previous = history.find((row) => row.training_id !== trainingId && row.duration_minutes !== null);
+  const [minutes, setMinutes] = useState(String(current?.duration_minutes ?? plannedMinutes));
+  const [busy, setBusy] = useState(false);
+  const duration = parseMinutes(minutes);
+  async function toggle() {
+    if (busy || (!current && duration === null)) return;
+    setBusy(true);
+    try {
+      const result = current ? await supabase.from("training_sets").delete().eq("id", current.id)
+        : await supabase.from("training_sets").insert({ training_id: trainingId, exercise_id: exerciseId, set_number: 1, reps: 0, weight: 0, duration_minutes: duration });
+      if (result.error) throw new Error(result.error.message);
+      await Promise.all([qc.invalidateQueries({ queryKey: keys.exerciseHistory(exerciseId) }), qc.invalidateQueries({ queryKey: keys.trainingSets(trainingId) }), qc.invalidateQueries({ queryKey: keys.stats })]);
+    } catch { toast.error(t("Could not save duration.")); }
+    finally { setBusy(false); }
+  }
+  return <Screen>
+    <AppHeader title={name} back={{ to: "/train/$trainingId", params: { trainingId } }} />
+    <section className="mb-5 rounded-2xl bg-card p-4">
+      <h2 className="mb-2 text-sm font-bold uppercase text-muted-foreground">{t("Last time")}</h2>
+      {previous ? <p>{previous.duration_minutes} min · {formatDateTime(previous.completed_at)}</p> : <p className="text-muted-foreground">{t("First time doing this exercise.")}</p>}
+    </section>
+    <section className={`rounded-2xl p-4 ${current ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"}`}>
+      <label className="block font-semibold">{t("Duration (minutes)")}
+        <input inputMode="decimal" value={minutes} disabled={!!current || busy} onChange={(e) => setMinutes(e.target.value)} className="mt-3 h-16 w-full rounded-xl bg-secondary px-4 font-display text-2xl font-bold" />
+      </label>
+      {duration === null ? <p role="alert" className="mt-2 text-sm text-destructive">{t("Enter a duration greater than 0 and up to 600 minutes.")}</p> : null}
+      <Button disabled={busy || (!current && duration === null)} onClick={toggle} className="mt-4 h-12 w-full"><Check />{current ? t("Undo") : t("Cardio done")}</Button>
+    </section>
+    <BottomBar><Button className="h-14 flex-1" onClick={() => navigate({ to: "/train/$trainingId", params: { trainingId } })}>{t("Exercise done")}</Button></BottomBar>
+  </Screen>;
 }

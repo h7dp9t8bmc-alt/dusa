@@ -1,5 +1,11 @@
 # Current work
 
+# Warm-up / Cool-down
+- [x] Add cardio equipment and minutes under a new row in Add exercise; persist and edit durations in the plan.
+- [x] Show and log minutes in training without strength/deload rules; preserve minutes in plan transfer.
+- [x] Test validation, saving/reloading, undo and both stages in the running app, German/English and phone width; 88 tests passed, owner's plans preserved.
+- [x] Remove the remaining imported test plan with the owner's approval; all known test plan IDs verified absent after cleanup.
+
 # Menu, language and personalization
 - [x] Replace the sign-out button on home with a menu button; sign out moves into the menu.
 - [x] Add English/German and translate every screen.

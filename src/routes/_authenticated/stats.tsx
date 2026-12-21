@@ -16,7 +16,7 @@ export const Route = createFileRoute("/_authenticated/stats")({
 
 async function loadStats() {
   const t = await supabase.from("trainings").select("id,started_at,finished_at").order("started_at", { ascending: false }).limit(500);
-  const s = await supabase.from("training_sets").select("training_id,exercise_id,set_number,reps,weight,completed_at").order("completed_at").limit(1000);
+  const s = await supabase.from("training_sets").select("training_id,exercise_id,set_number,reps,weight,completed_at").is("duration_minutes", null).order("completed_at").limit(1000);
   if (t.error) throw new Error(t.error.message);
   if (s.error) throw new Error(s.error.message);
   return { trainings: t.data, sets: s.data as SetRow[] };

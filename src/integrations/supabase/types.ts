@@ -138,6 +138,7 @@ export type Database = {
       }
       plan_exercises: {
         Row: {
+          duration_minutes: number | null
           exercise_id: string
           id: string
           plan_id: string
@@ -150,6 +151,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          duration_minutes?: number | null
           exercise_id: string
           id?: string
           plan_id: string
@@ -161,6 +163,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          duration_minutes?: number | null
           exercise_id?: string
           id?: string
           plan_id?: string
@@ -241,6 +244,7 @@ export type Database = {
       training_sets: {
         Row: {
           completed_at: string
+          duration_minutes: number | null
           exercise_id: string
           id: string
           reps: number
@@ -252,6 +256,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           completed_at?: string
+          duration_minutes?: number | null
           exercise_id: string
           id?: string
           reps?: number
@@ -262,6 +267,7 @@ export type Database = {
         }
         Update: {
           completed_at?: string
+          duration_minutes?: number | null
           exercise_id?: string
           id?: string
           reps?: number

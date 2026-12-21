@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Plan, PlanExercise } from "@/lib/db";
+import { durationSchema } from "@/lib/exercise-catalog";
 
 export const planDocumentSchema = z.object({
   version: z.literal(1),
@@ -10,7 +11,8 @@ export const planDocumentSchema = z.object({
     reps: z.number().int().min(1).max(10000),
     weight: z.number().min(0).max(100000),
     superset: z.number().int().min(0).max(100).optional(),
-  })).max(100),
+    duration_minutes: durationSchema.optional(),
+  }).refine((item) => item.duration_minutes === undefined || item.superset === undefined, "Cardio cannot be a superset")).max(100),
 });
 
 export type PlanDocument = z.infer<typeof planDocumentSchema>;
@@ -32,6 +34,7 @@ export function planDocument(plan: Plan, items: PlanExercise[]): PlanDocument {
         sets: item.target_sets,
         reps: item.target_reps,
         weight: item.target_weight,
+        ...(item.duration_minutes ? { duration_minutes: Number(item.duration_minutes) } : {}),
         ...(superset === undefined ? {} : { superset }),
       };
     }),
