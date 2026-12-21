@@ -1,3 +1,4 @@
+import { usePreferences } from "@/components/app/PreferencesProvider";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/train/$trainingId/exercise
 type Local = { id?: string; reps: number; weight: number; done: boolean };
 
 function ExercisePage() {
+  const { t } = usePreferences();
   const { trainingId, exerciseId } = Route.useParams();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -29,7 +31,7 @@ function ExercisePage() {
   const [sets, setSets] = useState<Local[] | null>(null);
   const [editing, setEditing] = useState<{ index: number; focus: "reps" | "weight" } | null>(null);
   const editingSet = editing ? sets?.[editing.index] : undefined;
-  const name = exercises.data?.find((e) => e.id === exerciseId)?.name ?? "Exercise";
+  const name = exercises.data?.find((e) => e.id === exerciseId)?.name ?? t("Exercise");
   const rows = (history.data ?? []) as SetRow[] & { id: string }[];
   const last = lastEntry(rows, trainingId);
 
@@ -66,29 +68,29 @@ function ExercisePage() {
     <Screen>
       <AppHeader title={name} back={{ to: "/train/$trainingId", params: { trainingId } }} />
       <section className="mb-5 rounded-2xl bg-card p-4">
-        <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">Last time</h2>
+        <h2 className="mb-2 text-sm font-bold uppercase tracking-wider text-muted-foreground">{t("Last time")}</h2>
         {last.length ? (
           <>
             <p className="mb-2 text-xs text-muted-foreground">{last[0] ? formatDateTime(last[0].completed_at) : ""}</p>
             <div className="flex flex-wrap gap-2">{last.map((s) => <span key={s.set_number} className="rounded-lg bg-muted px-3 py-1 font-display text-lg font-bold">{s.reps} × {Number(s.weight)} kg</span>)}</div>
           </>
-        ) : <p className="text-muted-foreground">First time doing this exercise.</p>}
+        ) : <p className="text-muted-foreground">{t("First time doing this exercise.")}</p>}
       </section>
       <ul className="flex flex-col gap-3">
         {sets?.map((s, i) => (
           <li key={i} className={`rounded-2xl p-4 ${s.done ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"}`}>
             <div className="mb-3 flex items-center justify-between">
-              <span className="font-display text-xl font-bold uppercase">Set {i + 1}</span>
+              <span className="font-display text-xl font-bold uppercase">{t("Set")} {i + 1}</span>
               <Button variant={s.done ? "default" : "secondary"} onClick={() => toggle(i)} className="h-11 gap-1 rounded-full px-4 font-bold">
-                <Check className="h-5 w-5" />{s.done ? "Done" : "Set done"}
+                <Check className="h-5 w-5" />{s.done ? t("Done") : t("Set done")}
               </Button>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <Button variant="secondary" disabled={s.done} aria-label={`Edit reps for set ${i + 1}`} aria-haspopup="dialog" onClick={() => setEditing({ index: i, focus: "reps" })} className="h-16 justify-between px-3">
-                <span className="flex flex-col items-start"><span className="text-xs uppercase text-muted-foreground">Reps</span><span className="font-display text-2xl font-bold">{s.reps}</span></span><ChevronDown />
+              <Button variant="secondary" disabled={s.done} aria-label={`${t("Edit")} ${t("Reps")} ${t("for set")} ${i + 1}`} aria-haspopup="dialog" onClick={() => setEditing({ index: i, focus: "reps" })} className="h-16 justify-between px-3">
+                <span className="flex flex-col items-start"><span className="text-xs uppercase text-muted-foreground">{t("Reps")}</span><span className="font-display text-2xl font-bold">{s.reps}</span></span><ChevronDown />
               </Button>
-              <Button variant="secondary" disabled={s.done} aria-label={`Edit weight for set ${i + 1}`} aria-haspopup="dialog" onClick={() => setEditing({ index: i, focus: "weight" })} className="h-16 justify-between px-3">
-                <span className="flex flex-col items-start"><span className="text-xs uppercase text-muted-foreground">Weight kg</span><span className="font-display text-2xl font-bold">{s.weight}</span></span><ChevronDown />
+              <Button variant="secondary" disabled={s.done} aria-label={`${t("Edit")} ${t("Weight kg")} ${t("for set")} ${i + 1}`} aria-haspopup="dialog" onClick={() => setEditing({ index: i, focus: "weight" })} className="h-16 justify-between px-3">
+                <span className="flex flex-col items-start"><span className="text-xs uppercase text-muted-foreground">{t("Weight kg")}</span><span className="font-display text-2xl font-bold">{s.weight}</span></span><ChevronDown />
               </Button>
             </div>
           </li>
@@ -96,11 +98,11 @@ function ExercisePage() {
       </ul>
       {sets ? (
         <button onClick={() => { const l = sets[sets.length - 1]; setSets([...sets, { reps: l?.reps ?? 10, weight: l?.weight ?? 0, done: false }]); }} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-border text-muted-foreground">
-          <Plus className="h-5 w-5" /> Add set
+          <Plus className="h-5 w-5" /> {t("Add set")}
         </button>
-      ) : <p className="text-muted-foreground">Loading…</p>}
+      ) : <p className="text-muted-foreground">{t("Loading…")}</p>}
       <BottomBar>
-        <button onClick={() => navigate({ to: "/train/$trainingId", params: { trainingId } })} className="h-14 flex-1 rounded-2xl bg-primary text-lg font-bold uppercase text-primary-foreground">Exercise done</button>
+        <button onClick={() => navigate({ to: "/train/$trainingId", params: { trainingId } })} className="h-14 flex-1 rounded-2xl bg-primary text-lg font-bold uppercase text-primary-foreground">{t("Exercise done")}</button>
       </BottomBar>
       {editing && editingSet && !editingSet.done ? (
         <SetPicker setNumber={editing.index + 1} reps={editingSet.reps} weight={editingSet.weight} focus={editing.focus}

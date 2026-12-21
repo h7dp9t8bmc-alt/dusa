@@ -42,3 +42,8 @@ use the editor.
 
 ## Superset logging
 - Group training selection before filtering and log paired exercises in one dedicated route with interleaved draft sets; save each completed set under its own exercise and set number so history remains compatible.
+
+## Personalization and languages
+- Keep account preferences in the owner-only user_settings table; use PreferencesProvider and the translation dictionary for interface text, so language, color and layout follow the account without device-storage copies.
+- Keep the default four home widgets in the preferences helper and normalize missing widgets once; preserve hidden widgets so users can restore them.
+- Keep legal drafts explicitly provisional and bilingual until the operator supplies and reviews complete legal notices; never present draft gaps as confirmed legal or provider facts.

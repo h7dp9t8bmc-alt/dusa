@@ -1,14 +1,19 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, ClipboardList, LogOut, Play, RotateCcw } from "lucide-react";
+import { BarChart3, ClipboardList, Play, RotateCcw } from "lucide-react";
+import { useState } from "react";
+import { AppMenu } from "@/components/app/AppMenu";
+import { LayoutEditor } from "@/components/app/LayoutEditor";
+import { usePreferences } from "@/components/app/PreferencesProvider";
+import { widgetNames } from "@/lib/preferences";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { getOpenTraining, keys, startTraining } from "@/lib/db";
 import { formatDateTime } from "@/lib/workout";
 import { Screen } from "@/components/app/AppHeader";
 import { OneRepMaxCalculator } from "@/components/app/OneRepMaxCalculator";
 
 export const Route = createFileRoute("/_authenticated/home")({
+  validateSearch: (s: Record<string, unknown>): { customize?: boolean } => s["customize"] === true || s["customize"] === "true" ? { customize: true } : {},
   head: () => ({
     meta: [
       { title: "Home — RepLog" },
@@ -23,6 +28,9 @@ export const Route = createFileRoute("/_authenticated/home")({
 });
 
 function Home() {
+  const { preferences, t } = usePreferences();
+  const { customize: fromMenu } = Route.useSearch();
+  const [customize, setCustomize] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const open = useQuery({ queryKey: keys.openTraining, queryFn: getOpenTraining });
@@ -36,23 +44,14 @@ function Home() {
     onError: (e) => toast.error(e.message),
   });
 
-  async function signOut() {
-    await qc.cancelQueries();
-    qc.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
-
   return (
     <Screen>
       <div className="flex items-center justify-between py-5">
         <span className="font-display text-2xl font-bold uppercase tracking-wider text-primary">RepLog</span>
-        <button onClick={signOut} aria-label="Sign out" className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary">
-          <LogOut className="h-5 w-5" />
-        </button>
+        <AppMenu onCustomize={() => setCustomize(true)} />
       </div>
       <h1 className="mb-6 text-5xl font-extrabold uppercase leading-none">
-        Ready to <span className="text-primary">train?</span>
+        {t("Ready to")} <span className="text-primary">{t("train?")}</span>
       </h1>
 
       {open.data ? (
@@ -62,41 +61,25 @@ function Home() {
         >
           <RotateCcw className="h-8 w-8 shrink-0 text-accent" />
           <div className="min-w-0">
-            <div className="font-display text-xl font-bold uppercase">Resume training</div>
-            <div className="truncate text-sm text-muted-foreground">Started {formatDateTime(open.data.started_at)}</div>
+            <div className="font-display text-xl font-bold uppercase">{t("Resume training")}</div>
+            <div className="truncate text-sm text-muted-foreground">{t("Started")} {formatDateTime(open.data.started_at)}</div>
           </div>
         </button>
       ) : null}
 
-      <div className="flex flex-col gap-4">
-        <button
-          onClick={() => start.mutate()}
-          disabled={start.isPending}
-          className="flex h-40 flex-col justify-between rounded-3xl bg-primary p-5 text-left text-primary-foreground shadow-[var(--shadow-glow)] active:scale-[0.98] disabled:opacity-70"
-        >
-          <Play className="h-10 w-10 fill-current" />
-          <span className="font-display text-4xl font-extrabold uppercase">
-            {start.isPending ? "Starting…" : "Start training"}
-          </span>
-        </button>
-        <div className="grid grid-cols-2 gap-4">
-          <button
-            onClick={() => navigate({ to: "/plans" })}
-            className="flex h-36 flex-col justify-between rounded-3xl bg-card p-5 text-left active:scale-[0.98]"
-          >
-            <ClipboardList className="h-8 w-8 text-accent" />
-            <span className="font-display text-2xl font-bold uppercase leading-tight">Plan training</span>
-          </button>
-          <button
-            onClick={() => navigate({ to: "/stats" })}
-            className="flex h-36 flex-col justify-between rounded-3xl bg-card p-5 text-left active:scale-[0.98]"
-          >
-            <BarChart3 className="h-8 w-8 text-chart-3" />
-            <span className="font-display text-2xl font-bold uppercase leading-tight">Statistics</span>
-          </button>
-        </div>
-        <OneRepMaxCalculator />
+      <div className="grid grid-cols-2 gap-4" role="region" aria-label={t("Home widgets")}>
+        {preferences.home_layout.filter((w) => w.visible).map((w) => <div key={w.id} data-widget={w.id} data-testid={`widget-${w.id}`}
+          className={`min-w-0 ${w.size === "small" ? "col-span-1" : "col-span-2"} ${w.size === "large" && w.id === "calculator" ? "min-h-96" : ""}`}>
+          {w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : <button
+            onClick={() => w.id === "start" ? start.mutate() : navigate({ to: w.id === "plans" ? "/plans" : "/stats" })}
+            disabled={w.id === "start" && start.isPending}
+            className={`flex w-full flex-col justify-between rounded-3xl p-5 text-left active:scale-[0.98] disabled:opacity-70 ${w.size === "large" ? "h-48" : w.size === "wide" ? "h-32" : "h-36"} ${w.id === "start" ? "bg-primary text-primary-foreground shadow-[var(--shadow-glow)]" : "bg-card"}`}>
+            {w.id === "start" ? <Play className="h-9 w-9 fill-current" /> : w.id === "plans" ? <ClipboardList className="h-8 w-8 text-accent" /> : <BarChart3 className="h-8 w-8 text-chart-3" />}
+            <span className={`w-full break-words font-display font-bold uppercase leading-tight ${w.size === "large" ? "text-4xl" : "text-xl"}`}>{t(w.id === "start" && start.isPending ? t("Starting…") : widgetNames[w.id])}</span>
+          </button>}
+        </div>)}
       </div>
+      {customize || fromMenu ? <LayoutEditor onClose={() => { setCustomize(false); if (fromMenu) navigate({ to: "/home", search: {}, replace: true }); }} /> : null}
     </Screen>
   );
 }

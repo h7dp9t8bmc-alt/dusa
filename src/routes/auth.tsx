@@ -1,3 +1,5 @@
+import { LanguagePicker } from "@/components/app/AppMenu";
+import { usePreferences } from "@/components/app/PreferencesProvider";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Dumbbell, Eye, EyeOff } from "lucide-react";
@@ -19,6 +21,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
+  const { t } = usePreferences();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
@@ -54,7 +57,7 @@ function AuthPage() {
         else setSent(true);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Something went wrong");
+      toast.error(err instanceof Error ? err.message : t("Something went wrong"));
     } finally {
       setBusy(false);
     }
@@ -71,9 +74,9 @@ function AuthPage() {
       </div>
       {sent ? (
         <div className="rounded-2xl bg-card p-6">
-          <h1 className="text-3xl font-bold uppercase">Check your email</h1>
+          <h1 className="text-3xl font-bold uppercase">{t("Check your email")}</h1>
           <p className="mt-2 text-muted-foreground">
-            We sent a confirmation link to {email}. Open it, then come back and sign in.
+            {t("We sent a confirmation link to")} {email}. {t("Open it, then come back and sign in.")}
           </p>
           <button
             className="mt-6 h-12 w-full rounded-2xl bg-secondary font-semibold"
@@ -82,20 +85,20 @@ function AuthPage() {
               setMode("signin");
             }}
           >
-            Back to sign in
+            {t("Back to sign in")}
           </button>
         </div>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-4">
           <h1 className="text-4xl font-extrabold uppercase">
-            {mode === "signin" ? "Welcome back" : "Create account"}
+            {mode === "signin" ? t("Welcome back") : t("Create account")}
           </h1>
           <label className="flex flex-col gap-1.5">
-            <span className="text-sm text-muted-foreground">Email</span>
+            <span className="text-sm text-muted-foreground">{t("Email")}</span>
             <input className={input} type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="auth-password" className="text-sm text-muted-foreground">Password</label>
+            <label htmlFor="auth-password" className="text-sm text-muted-foreground">{t("Password")}</label>
             <span className="relative block">
               <input
                 id="auth-password"
@@ -109,7 +112,7 @@ function AuthPage() {
               />
               <button
                 type="button"
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t("Hide password") : t("Show password")}
                 aria-pressed={showPassword}
                 onClick={() => setShowPassword((v) => !v)}
                 className="absolute right-1 top-1 flex h-12 w-12 items-center justify-center rounded-full text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring outline-hidden"
@@ -123,17 +126,18 @@ function AuthPage() {
             disabled={busy}
             className="mt-2 h-14 rounded-2xl bg-primary text-lg font-bold uppercase tracking-wide text-primary-foreground disabled:opacity-60"
           >
-            {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Sign up"}
+            {busy ? t("Please wait…") : mode === "signin" ? t("Sign in") : t("Sign up")}
           </button>
           <button
             type="button"
             className="h-12 text-muted-foreground"
             onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
           >
-            {mode === "signin" ? "No account yet? Sign up" : "Already have an account? Sign in"}
+            {mode === "signin" ? t("No account yet? Sign up") : t("Already have an account? Sign in")}
           </button>
         </form>
       )}
+      <div className="mt-6"><LanguagePicker /></div>
     </main>
   );
 }

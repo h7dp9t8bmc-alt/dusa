@@ -1,3 +1,4 @@
+import { usePreferences } from "./PreferencesProvider";
 import { useEffect, useRef, useState } from "react";
 
 const ROW_HEIGHT = 44;
@@ -9,6 +10,7 @@ export function NumberWheel({ label, values, initialValue, onChange, autoFocus =
   onChange: (value: number) => void;
   autoFocus?: boolean;
 }) {
+  const { t } = usePreferences();
   const initialIndex = Math.max(0, values.indexOf(initialValue));
   const [index, setIndex] = useState(initialIndex);
   const ref = useRef<HTMLDivElement>(null);
@@ -43,7 +45,7 @@ export function NumberWheel({ label, values, initialValue, onChange, autoFocus =
           aria-valuemin={values[0]}
           aria-valuemax={values.at(-1)}
           aria-valuenow={current}
-          aria-valuetext={label === "Weight kg" ? `${current} kg` : `${current} reps`}
+          aria-valuetext={label === t("Weight kg") ? `${current} kg` : `${current} ${t("reps")}`}
           className="number-wheel"
           data-vaul-no-drag
           onScroll={(event) => {

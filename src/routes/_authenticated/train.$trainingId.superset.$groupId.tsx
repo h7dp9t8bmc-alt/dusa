@@ -1,3 +1,4 @@
+import { usePreferences } from "@/components/app/PreferencesProvider";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueries, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -23,28 +24,31 @@ export const Route = createFileRoute("/_authenticated/train/$trainingId/superset
 });
 
 function SupersetPage() {
+  const { t } = usePreferences();
   const { trainingId, groupId } = Route.useParams();
   const training = useQuery({ queryKey: keys.training(trainingId), queryFn: () => getTraining(trainingId) });
   const planId = training.data?.plan_id;
   const plan = useQuery({ queryKey: keys.plan(planId ?? ""), queryFn: () => getPlan(planId ?? ""), enabled: !!planId });
   const block = planBlocks(plan.data?.items ?? []).find((item) => item.kind === "superset" && item.group === groupId);
-  if (training.isLoading || (planId && plan.isLoading)) return <Screen><AppHeader title="Superset" back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">Loading…</p></Screen>;
-  if (training.error || plan.error || block?.kind !== "superset") return <Screen><AppHeader title="Superset" back={{ to: "/train/$trainingId", params: { trainingId } }} /><p>Superset not found in this training plan.</p></Screen>;
+  if (training.isLoading || (planId && plan.isLoading)) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">{t("Loading…")}</p></Screen>;
+  if (training.error || plan.error || block?.kind !== "superset") return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p>{t("Superset not found in this training plan.")}</p></Screen>;
   return <SupersetHistory key={`${trainingId}:${groupId}`} trainingId={trainingId} items={block.items} />;
 }
 
 type History = Awaited<ReturnType<typeof exerciseHistory>>;
 
 function SupersetHistory({ trainingId, items }: { trainingId: string; items: [PlanExercise, PlanExercise] }) {
+  const { t } = usePreferences();
   const histories = useQueries({ queries: items.map((item) => ({ queryKey: keys.exerciseHistory(item.exercise_id), queryFn: () => exerciseHistory(item.exercise_id) })) });
   const a = histories[0];
   const b = histories[1];
-  if (a?.error || b?.error) return <Screen><AppHeader title="Superset" back={{ to: "/train/$trainingId", params: { trainingId } }} /><p>Could not load exercise history. Please try again.</p></Screen>;
-  if (!a?.data || !b?.data) return <Screen><AppHeader title="Superset" back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">Loading sets…</p></Screen>;
+  if (a?.error || b?.error) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p>{t("Could not load exercise history. Please try again.")}</p></Screen>;
+  if (!a?.data || !b?.data) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">{t("Loading sets…")}</p></Screen>;
   return <SupersetLogger trainingId={trainingId} items={items} histories={[a.data, b.data]} />;
 }
 
 function SupersetLogger({ trainingId, items, histories }: { trainingId: string; items: [PlanExercise, PlanExercise]; histories: [History, History] }) {
+  const { t } = usePreferences();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const previous = histories.map((history) => lastEntry(history, trainingId));
@@ -95,32 +99,32 @@ function SupersetLogger({ trainingId, items, histories }: { trainingId: string; 
         qc.invalidateQueries({ queryKey: keys.stats }),
       ]);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not save set.");
+      toast.error(error instanceof Error ? error.message : t("Could not save set."));
     } finally { setBusy(false); }
   }
   return <Screen>
-    <AppHeader title="Superset" back={{ to: "/train/$trainingId", params: { trainingId } }} />
+    <AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} />
     <div className="mb-5 space-y-3 border-b border-border pb-4">
       {items.map((item, side) => <div key={item.id}>
         <h2 className="break-words text-lg font-bold">{side === 0 ? "A" : "B"} · {item.exercises?.name}</h2>
-        <p className="text-sm text-muted-foreground">Last time: {(previous[side] ?? []).map((set) => `${set.reps} × ${Number(set.weight)} kg`).join(" · ") || "No previous sets"}</p>
+        <p className="text-sm text-muted-foreground">{t("Last time")}: {(previous[side] ?? []).map((set) => `${set.reps} × ${Number(set.weight)} kg`).join(" · ") || t("No previous sets")}</p>
       </div>)}
     </div>
-    <ul className="space-y-3" aria-label="Superset sets">
+    <ul className="space-y-3" aria-label={t("Superset sets")}>
       {rows.map(({ side, index, value }) => <li key={`${side}:${index}`} className={`rounded-lg p-4 ${value.done ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"} ${next?.side === side && next.index === index ? "ring-2 ring-primary" : ""}`}>
         <div className="mb-3 flex items-start justify-between gap-2">
           <div className="min-w-0"><p className="text-xl font-bold">{side === 0 ? "A" : "B"}{index + 1}</p><p className="break-words text-sm text-muted-foreground">{items[side].exercises?.name}</p></div>
-          <Button variant={value.done ? "default" : "secondary"} disabled={busy} aria-label={`${value.done ? "Undo" : "Complete"} ${side === 0 ? "A" : "B"}${index + 1}`} onClick={() => toggle(side, index)} className="h-11 shrink-0"><Check />{value.done ? "Done" : "Set done"}</Button>
+          <Button variant={value.done ? "default" : "secondary"} disabled={busy} aria-label={`${value.done ? t("Undo") : t("Complete")} ${side === 0 ? "A" : "B"}${index + 1}`} onClick={() => toggle(side, index)} className="h-11 shrink-0"><Check />{value.done ? t("Done") : t("Set done")}</Button>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          {(["reps", "weight"] as const).map((focus) => <Button key={focus} variant="secondary" disabled={value.done || busy} aria-label={`Edit ${focus} for ${side === 0 ? "A" : "B"}${index + 1}`} aria-haspopup="dialog" onClick={() => setEditing({ side, index, focus })} className="h-16 justify-between px-3">
-            <span className="flex min-w-0 flex-col items-start"><span className="text-xs uppercase text-muted-foreground">{focus === "reps" ? "Reps" : "Weight kg"}</span><span className="text-2xl font-bold">{value[focus]}</span></span><ChevronDown className="shrink-0" />
+          {(["reps", "weight"] as const).map((focus) => <Button key={focus} variant="secondary" disabled={value.done || busy} aria-label={`${t("Edit")} ${t(focus === "reps" ? "Reps" : "Weight kg")} ${t("for")} ${side === 0 ? "A" : "B"}${index + 1}`} aria-haspopup="dialog" onClick={() => setEditing({ side, index, focus })} className="h-16 justify-between px-3">
+            <span className="flex min-w-0 flex-col items-start"><span className="text-xs uppercase text-muted-foreground">{focus === "reps" ? t("Reps") : t("Weight kg")}</span><span className="text-2xl font-bold">{value[focus]}</span></span><ChevronDown className="shrink-0" />
           </Button>)}
         </div>
       </li>)}
     </ul>
-    <Button variant="outline" disabled={busy} className="mt-4 h-12 w-full border-dashed" onClick={() => setSets((all) => appendSupersetRound(all))}><Plus />Add set to both exercises</Button>
-    <BottomBar><Button disabled={busy} className="h-14 flex-1 text-lg font-bold uppercase" onClick={() => navigate({ to: "/train/$trainingId", params: { trainingId } })}>Superset done</Button></BottomBar>
+    <Button variant="outline" disabled={busy} className="mt-4 h-12 w-full border-dashed" onClick={() => setSets((all) => appendSupersetRound(all))}><Plus />{t("Add set to both exercises")}</Button>
+    <BottomBar><Button disabled={busy} className="h-14 flex-1 text-lg font-bold uppercase" onClick={() => navigate({ to: "/train/$trainingId", params: { trainingId } })}>{t("Superset done")}</Button></BottomBar>
     {editing && editingSet && !editingSet.done ? <SetPicker setNumber={editing.index + 1} reps={editingSet.reps} weight={editingSet.weight} focus={editing.focus} onClose={() => setEditing(null)} onSave={(values) => { update(editing.side, editing.index, values); setEditing(null); }} /> : null}
   </Screen>;
 }

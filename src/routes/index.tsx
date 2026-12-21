@@ -1,3 +1,5 @@
+import { LanguagePicker } from "@/components/app/AppMenu";
+import { usePreferences } from "@/components/app/PreferencesProvider";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Dumbbell } from "lucide-react";
@@ -18,6 +20,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  const { t } = usePreferences();
   const navigate = useNavigate();
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -33,22 +36,23 @@ function Index() {
       </div>
       <div>
         <h1 className="font-display text-6xl font-extrabold uppercase leading-[0.9]">
-          Lift.
+          {t("Lift.")}
           <br />
-          Log.
+          {t("Log.")}
           <br />
-          <span className="text-primary">Progress.</span>
+          <span className="text-primary">{t("Progress.")}</span>
         </h1>
         <p className="mt-5 text-lg text-muted-foreground">
-          Your workouts, plans and stats in your pocket. Built for one-handed use between sets.
+          {t("Your workouts, plans and stats in your pocket. Built for one-handed use between sets.")}
         </p>
       </div>
       <Link
         to="/auth"
         className="flex h-14 items-center justify-center rounded-2xl bg-primary text-lg font-bold uppercase tracking-wide text-primary-foreground shadow-[var(--shadow-glow)]"
       >
-        Get started
+        {t("Get started")}
       </Link>
+      <LanguagePicker />
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { usePreferences } from "@/components/app/PreferencesProvider";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/share")({
 });
 
 function SharedPlan() {
+  const { t } = usePreferences();
   const [document, setDocument] = useState<PlanDocument | null>(null);
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
@@ -33,7 +35,7 @@ function SharedPlan() {
   useEffect(() => {
     function read() {
       try { setDocument(parsePlan(window.location.href)); setError(""); }
-      catch { setDocument(null); setError("This sharing link is invalid or incomplete."); }
+      catch { setDocument(null); setError(t("This sharing link is invalid or incomplete.")); }
       setLoaded(true);
     }
     read(); window.addEventListener("hashchange", read);
@@ -52,21 +54,21 @@ function SharedPlan() {
       }
       const planId = await importPlan(document);
       await Promise.all([qc.invalidateQueries({ queryKey: keys.plans }), qc.invalidateQueries({ queryKey: keys.exercises })]);
-      toast.success("Plan saved to your plans");
+      toast.success(t("Plan saved to your plans"));
       await navigate({ to: "/plans/$planId", params: { planId } });
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not save this plan."); }
+    } catch (error) { toast.error(error instanceof Error ? error.message : t("Could not save this plan.")); }
     finally { setBusy(false); }
   }
 
   return <Screen>
     <header className="mb-6 flex items-center gap-2 border-b border-border py-5 text-primary"><Dumbbell /><span className="font-display text-2xl font-bold">RepLog</span></header>
-    <p className="mb-2 text-sm uppercase text-muted-foreground">Shared training plan</p>
+    <p className="mb-2 text-sm uppercase text-muted-foreground">{t("Shared training plan")}</p>
     {document ? <>
       <PlanPreview document={document} />
-      <p className="my-4 text-sm text-muted-foreground">Saving creates your own independent copy.</p>
-      <Button className="mb-3 h-12 w-full" onClick={save} disabled={busy}><Plus />{busy ? "Saving…" : "Save to my plans"}</Button>
-      <Button variant="secondary" className="h-12 w-full" onClick={() => downloadPlan(document)}><Download /> Download JSON</Button>
-    </> : <p role="status" className="mb-4 text-muted-foreground">{loaded ? error : "Loading plan…"}</p>}
-    <Button asChild variant="link" className="mt-4"><Link to="/plans">My plans</Link></Button>
+      <p className="my-4 text-sm text-muted-foreground">{t("Saving creates your own independent copy.")}</p>
+      <Button className="mb-3 h-12 w-full" onClick={save} disabled={busy}><Plus />{busy ? t("Saving…") : t("Save to my plans")}</Button>
+      <Button variant="secondary" className="h-12 w-full" onClick={() => downloadPlan(document)}><Download /> {t("Download JSON")}</Button>
+    </> : <p role="status" className="mb-4 text-muted-foreground">{loaded ? error : t("Loading plan…")}</p>}
+    <Button asChild variant="link" className="mt-4"><Link to="/plans">{t("My plans")}</Link></Button>
   </Screen>;
 }

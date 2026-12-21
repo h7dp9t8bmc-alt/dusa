@@ -1,3 +1,4 @@
+import { usePreferences } from "@/components/app/PreferencesProvider";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -26,17 +27,19 @@ export const Route = createFileRoute("/_authenticated/train/$trainingId/")({
 });
 
 function TrainingPage() {
+  const { t } = usePreferences();
   const { trainingId } = Route.useParams();
   const { choose } = Route.useSearch();
   const training = useQuery({ queryKey: keys.training(trainingId), queryFn: () => getTraining(trainingId) });
 
-  if (training.isLoading) return <Screen><AppHeader title="Training" back={{ to: "/home" }} /><p className="text-muted-foreground">Loading…</p></Screen>;
-  if (training.error || !training.data) return <Screen><AppHeader title="Training" back={{ to: "/home" }} /><p>Training not found.</p></Screen>;
+  if (training.isLoading) return <Screen><AppHeader title={t("Training")} back={{ to: "/home" }} /><p className="text-muted-foreground">{t("Loading…")}</p></Screen>;
+  if (training.error || !training.data) return <Screen><AppHeader title={t("Training")} back={{ to: "/home" }} /><p>{t("Training not found.")}</p></Screen>;
 
   return choose ? <ChoosePlan trainingId={trainingId} /> : <ExerciseSelect trainingId={trainingId} planId={training.data.plan_id} startedAt={training.data.started_at} />;
 }
 
 function ChoosePlan({ trainingId }: { trainingId: string }) {
+  const { t } = usePreferences();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const plans = useQuery({ queryKey: keys.plans, queryFn: listPlans });
@@ -54,20 +57,20 @@ function ChoosePlan({ trainingId }: { trainingId: string }) {
 
   return (
     <Screen>
-      <AppHeader title="New training" back={{ to: "/home" }} />
+      <AppHeader title={t("New training")} back={{ to: "/home" }} />
       <button
         onClick={() => pick.mutate(null)}
         className="mb-6 flex w-full items-center gap-4 rounded-3xl bg-primary p-5 text-left text-primary-foreground"
       >
         <Zap className="h-8 w-8 shrink-0" />
         <div>
-          <div className="font-display text-3xl font-extrabold uppercase">Free training</div>
-          <div className="text-sm opacity-80">Pick exercises as you go</div>
+          <div className="font-display text-3xl font-extrabold uppercase">{t("Free training")}</div>
+          <div className="text-sm opacity-80">{t("Pick exercises as you go")}</div>
         </div>
       </button>
-      <h2 className="mb-3 text-xl font-bold uppercase text-muted-foreground">Or choose a plan</h2>
+      <h2 className="mb-3 text-xl font-bold uppercase text-muted-foreground">{t("Or choose a plan")}</h2>
       {plans.data?.length === 0 ? (
-        <p className="rounded-2xl bg-card p-4 text-muted-foreground">No plans yet. Create one under Plan training.</p>
+        <p className="rounded-2xl bg-card p-4 text-muted-foreground">{t("No plans yet. Create one under Plan training.")}</p>
       ) : null}
       <ul className="flex flex-col gap-3">
         {plans.data?.map((p) => (
@@ -87,6 +90,7 @@ function ChoosePlan({ trainingId }: { trainingId: string }) {
 }
 
 function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string; planId: string | null; startedAt: string }) {
+  const { t } = usePreferences();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [q, setQ] = useState("");
@@ -123,7 +127,7 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
     },
     onSuccess: () => {
       qc.invalidateQueries();
-      toast.success("Training finished. Great work!");
+      toast.success(t("Training finished. Great work!"));
       navigate({ to: "/home", replace: true });
     },
     onError: (e) => toast.error(e.message),
@@ -144,7 +148,7 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
             {sub ? <div className="text-sm text-muted-foreground">{sub}</div> : null}
           </div>
           {n ? (
-            <span className="flex items-center gap-1 text-sm font-bold text-primary"><Check className="h-5 w-5" />{n} sets</span>
+            <span className="flex items-center gap-1 text-sm font-bold text-primary"><Check className="h-5 w-5" />{n} {t("sets")}</span>
           ) : (
             <ChevronRight className="h-6 w-6 text-muted-foreground" />
           )}
@@ -155,11 +159,11 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
 
   return (
     <Screen>
-      <AppHeader title={plan.data?.plan.name ?? "Free training"} back={{ to: "/home" }} />
-      <p className="mb-4 text-sm text-muted-foreground">Started {formatDateTime(startedAt)}</p>
+      <AppHeader title={plan.data?.plan.name ?? t("Free training")} back={{ to: "/home" }} />
+      <p className="mb-4 text-sm text-muted-foreground">{t("Started")} {formatDateTime(startedAt)}</p>
       {planItems.length ? (
         <>
-          <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">From plan</h2>
+          <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">{t("From plan")}</h2>
           <ul className="mb-6 flex flex-col gap-2">
             {planItems.map((block) => {
               if (block.kind === "single") {
@@ -172,10 +176,10 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
                 <Button variant="ghost" onClick={() => navigate({ to: "/train/$trainingId/superset/$groupId", params: { trainingId, groupId: block.group } })}
                   className={`h-auto w-full justify-between gap-3 whitespace-normal rounded-lg p-4 text-left ${complete ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"}`}>
                   <div className="min-w-0 flex-1">
-                    <p className="mb-2 text-xs font-bold uppercase text-primary">Superset</p>
+                    <p className="mb-2 text-xs font-bold uppercase text-primary">{t("Superset")}</p>
                     {block.items.map((item, index) => <div key={item.id} className={index ? "mt-3" : ""}>
                       <p className="break-words text-lg font-semibold">{index === 0 ? "A" : "B"} · {item.exercises?.name}</p>
-                      <p className="text-sm text-muted-foreground">{item.target_sets} × {item.target_reps} @ {item.target_weight} kg · {counts[index]} done</p>
+                      <p className="text-sm text-muted-foreground">{item.target_sets} × {item.target_reps} @ {item.target_weight} kg · {counts[index]} {t("done")}</p>
                     </div>)}
                   </div>
                   {complete ? <Check className="h-6 w-6 shrink-0 text-primary" /> : <ChevronRight className="h-6 w-6 shrink-0 text-muted-foreground" />}
@@ -191,8 +195,8 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search or add exercise"
-          aria-label="Search or add exercise"
+          placeholder={t("Search or add exercise")}
+          aria-label={t("Search or add exercise")}
           className="h-14 w-full rounded-2xl border border-input bg-card pl-12 pr-4 text-lg outline-hidden focus:ring-2 focus:ring-ring"
         />
       </div>
@@ -203,13 +207,13 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
           className="mb-4 flex w-full items-center gap-3 rounded-2xl border border-dashed border-primary p-4 text-left text-primary"
         >
           <Plus className="h-6 w-6 shrink-0" />
-          <span className="truncate text-lg font-semibold">Add new exercise “{q.trim()}”</span>
+          <span className="truncate text-lg font-semibold">{t("Add new exercise")} “{q.trim()}”</span>
         </button>
       ) : null}
 
-      <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">{planItems.length ? "Other exercises" : "Exercises"}</h2>
+      <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">{planItems.length ? t("Other exercises") : t("Exercises")}</h2>
       {exercises.data && exercises.data.length === 0 && !q ? (
-        <p className="rounded-2xl bg-card p-4 text-muted-foreground">No exercises yet. Type a name above to add your first one.</p>
+        <p className="rounded-2xl bg-card p-4 text-muted-foreground">{t("No exercises yet. Type a name above to add your first one.")}</p>
       ) : null}
       <ul className="flex flex-col gap-2">{others.map((e) => row(e.id, e.name))}</ul>
 
@@ -219,7 +223,7 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
           disabled={finish.isPending}
           className="flex h-14 flex-1 items-center justify-center gap-2 rounded-2xl bg-accent text-lg font-bold uppercase tracking-wide text-accent-foreground disabled:opacity-60"
         >
-          <Flag className="h-5 w-5" /> Training finished
+          <Flag className="h-5 w-5" /> {t("Training finished")}
         </button>
       </BottomBar>
     </Screen>
