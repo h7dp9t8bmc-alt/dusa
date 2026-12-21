@@ -12,6 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as HelpRouteImport } from './routes/help'
+import { Route as ImprintRouteImport } from './routes/imprint'
 import { Route as ShareRouteImport } from './routes/share'
 import { Route as AuthenticatedConnectRouteImport } from './routes/_authenticated/connect'
 import { Route as AuthenticatedExercisesRouteImport } from './routes/_authenticated/exercises'
@@ -39,6 +42,21 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpRoute = HelpRouteImport.update({
+  id: '/help',
+  path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ImprintRoute = ImprintRouteImport.update({
+  id: '/imprint',
+  path: '/imprint',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShareRoute = ShareRouteImport.update({
@@ -121,6 +139,9 @@ const AuthenticatedTrainTrainingIdSupersetGroupIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/help': typeof HelpRoute
+  '/imprint': typeof ImprintRoute
   '/share': typeof ShareRoute
   '/connect': typeof AuthenticatedConnectRoute
   '/exercises': typeof AuthenticatedExercisesRoute
@@ -139,6 +160,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/help': typeof HelpRoute
+  '/imprint': typeof ImprintRoute
   '/share': typeof ShareRoute
   '/connect': typeof AuthenticatedConnectRoute
   '/exercises': typeof AuthenticatedExercisesRoute
@@ -159,6 +183,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
+  '/help': typeof HelpRoute
+  '/imprint': typeof ImprintRoute
   '/share': typeof ShareRoute
   '/_authenticated/connect': typeof AuthenticatedConnectRoute
   '/_authenticated/exercises': typeof AuthenticatedExercisesRoute
@@ -179,6 +206,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/contact'
+    | '/help'
+    | '/imprint'
     | '/share'
     | '/connect'
     | '/exercises'
@@ -197,6 +227,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/contact'
+    | '/help'
+    | '/imprint'
     | '/share'
     | '/connect'
     | '/exercises'
@@ -216,6 +249,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/contact'
+    | '/help'
+    | '/imprint'
     | '/share'
     | '/_authenticated/connect'
     | '/_authenticated/exercises'
@@ -236,6 +272,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ContactRoute: typeof ContactRoute
+  HelpRoute: typeof HelpRoute
+  ImprintRoute: typeof ImprintRoute
   ShareRoute: typeof ShareRoute
 }
 
@@ -260,6 +299,27 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help': {
+      id: '/help'
+      path: '/help'
+      fullPath: '/help'
+      preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/imprint': {
+      id: '/imprint'
+      path: '/imprint'
+      fullPath: '/imprint'
+      preLoaderRoute: typeof ImprintRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/share': {
@@ -405,6 +465,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ContactRoute: ContactRoute,
+  HelpRoute: HelpRoute,
+  ImprintRoute: ImprintRoute,
   ShareRoute: ShareRoute,
 }
 export const routeTree = rootRouteImport
