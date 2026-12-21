@@ -113,6 +113,12 @@ function PlanEdit() {
     }
     await run(supabase.from("plan_exercises").delete().eq("id", i.id));
   }
+  async function removeExercise(exerciseId: string) {
+    const item = plan.data?.items.find((i) => i.exercise_id === exerciseId);
+    if (adding || !item) return;
+    setAdding(true);
+    try { await remove(item); } finally { setAdding(false); }
+  }
   const card = (i: PlanExercise, tag?: string) => (
     <div key={i.id} className="rounded-2xl bg-card p-4">
       <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
@@ -181,7 +187,7 @@ function PlanEdit() {
         })}
       </ul>
       <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">{t("Add exercise")}</h2>
-      <ExerciseCatalog exercises={exercises.data ?? []} used={used} busy={adding} ready={!!plan.data && !!exercises.data} onSelect={selectExercise} onSelectCardio={selectExercise} />
+      <ExerciseCatalog exercises={exercises.data ?? []} used={used} busy={adding} ready={!!plan.data && !!exercises.data} onSelect={selectExercise} onSelectCardio={selectExercise} onRemove={removeExercise} />
       <h3 className="mb-2 font-semibold">{t("Your own exercises")}</h3>
       <div className="mb-3 flex gap-2">
         <input value={newEx} onChange={(e) => setNewEx(e.target.value)} placeholder={t("New exercise name")} aria-label={t("New exercise name")} className="h-12 min-w-0 flex-1 rounded-2xl border border-input bg-card px-4 outline-hidden" />
