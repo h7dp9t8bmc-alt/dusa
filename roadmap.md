@@ -49,3 +49,7 @@
 # Exercise types
 - [x] Add machine, cable, free-weight and bodyweight selection between body area and muscle group, keeping existing exercise names and plan contents.
 - [x] Test category filtering and verify the hierarchy in both languages and on a phone-sized screen; save one exercise of each type in a separate test plan and clean up. Testplan 1 left unchanged; 74 tests passed.
+
+# Uploaded machine exercise list
+- [x] Add the supplied machine exercises and individual variants to the existing muscle groups, preserving existing exercises and plans.
+- [x] Check classification tests and the machine selection in the running app: 84 tests passed; all muscle groups, German/English and phone width checked without changing Testplan 1.

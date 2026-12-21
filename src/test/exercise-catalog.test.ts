@@ -9,17 +9,34 @@ describe("muscle-group exercise selection", () => {
     }
   });
   it("filters a muscle group by machine, cable, free-weight or bodyweight", () => {
-    expect(exercisesForGroup("Chest", "machine").map((e) => e.name)).toEqual(["Chest press machine", "Pec deck"]);
+    expect(exercisesForGroup("Chest", "machine").map((e) => e.name)).toEqual(["Chest press machine", "Pec deck", "Flat chest press machine", "Incline chest press machine", "Decline chest press machine"]);
     expect(exercisesForGroup("Chest", "cable").map((e) => e.name)).toEqual(["Cable chest fly"]);
     expect(exercisesForGroup("Chest", "free").map((e) => e.name)).toEqual(["Bench press", "Dumbbell bench press", "Incline bench press"]);
     expect(exercisesForGroup("Chest", "bodyweight").map((e) => e.name)).toEqual(["Push-up"]);
-    expect(exercisesForGroup("Legs – front thighs", "machine").map((e) => e.name)).toEqual(["Leg press", "Leg extension"]);
+    expect(exercisesForGroup("Legs – front thighs", "machine").map((e) => e.name)).toEqual(["Leg press", "Leg extension", "Horizontal leg press", "45-degree leg press", "Hack squat machine", "Pendulum squat machine", "V-squat machine", "Belt squat machine"]);
     expect(exercisesForGroup("Legs – lower legs", "bodyweight").map((e) => e.name)).toContain("Tibialis raise (dorsiflexion)");
     expect(exercisesForGroup("Legs – lower legs", "cable")).toEqual([]);
   });
   it("lists arms, abs and back under upper body and hips and legs under lower body", () => {
     expect(bodyAreas[0].groups).toEqual(expect.arrayContaining(["Arms", "Abs", "Back muscles"]));
     expect(bodyAreas[1].groups).toEqual(expect.arrayContaining(["Hips & glutes", "Legs – front thighs", "Legs – back thighs", "Legs – lower legs"]));
+  });
+  it.each([
+    ["Chest", ["Chest press machine", "Flat chest press machine", "Incline chest press machine", "Decline chest press machine", "Pec deck"]],
+    ["Back muscles", ["Wide-grip lat pulldown machine", "Close-grip lat pulldown machine", "Underhand lat pulldown machine", "Chest-supported seated row machine", "Unsupported seated row machine", "Chest-supported T-bar row", "Pullover machine", "Assisted pull-up machine", "Back extension machine"]],
+    ["Shoulders", ["Shoulder press machine", "Lateral raise machine", "Reverse pec deck", "Shrug machine"]],
+    ["Arms", ["Biceps curl machine", "Preacher curl machine", "Seated triceps extension machine", "Overhead triceps extension machine", "Dip machine", "Assisted dip machine", "Forearm machine"]],
+    ["Legs – front thighs", ["Horizontal leg press", "45-degree leg press", "Hack squat machine", "Pendulum squat machine", "V-squat machine", "Belt squat machine", "Leg extension"]],
+    ["Legs – back thighs", ["Lying leg curl", "Seated leg curl", "Standing leg curl"]],
+    ["Legs – lower legs", ["Standing calf raise", "Seated calf raise", "Tibialis machine"]],
+    ["Hips & glutes", ["Hip thrust machine", "Glute kickback machine", "Hip abduction machine", "Hip adduction machine"]],
+    ["Abs", ["Abdominal crunch machine", "Torso rotation machine"]],
+  ])("sorts the uploaded machine exercises into %s", (group, names) => {
+    expect(exercisesForGroup(group as string, "machine").map((entry) => entry.name)).toEqual(expect.arrayContaining(names as string[]));
+  });
+  it("keeps every catalog name unique in each language", () => {
+    expect(new Set(exerciseCatalog.map((entry) => entry.name)).size).toBe(exerciseCatalog.length);
+    expect(new Set(exerciseCatalog.map((entry) => entry.de)).size).toBe(exerciseCatalog.length);
   });
   it("offers only the selected group's exercises and gives each group multiple choices", () => {
     expect(exercisesForGroup("Arms").map((entry) => entry.name)).toContain("Hammer curl");

@@ -1,4 +1,4 @@
-// Small, fixed starter selection; only selected exercises become account-owned rows.
+// Fixed exercise selection; only selected exercises become account-owned rows.
 export const bodyAreas = [
   { name: "Upper body", groups: ["Chest", "Back muscles", "Shoulders", "Arms", "Abs"] },
   { name: "Lower body", groups: ["Hips & glutes", "Legs – front thighs", "Legs – back thighs", "Legs – lower legs"] },
@@ -68,6 +68,37 @@ const entries = [
   ["Legs – back thighs", "Sliding leg curl", "Beinbeugen gleitend mit Körpergewicht", "bodyweight"],
   ["Legs – lower legs", "Dumbbell standing calf raise", "Wadenheben stehend mit Kurzhanteln", "free"],
   ["Legs – lower legs", "Bodyweight standing calf raise", "Wadenheben stehend mit Körpergewicht", "bodyweight"],
+  ["Chest", "Flat chest press machine", "Brustpresse flach", "machine"],
+  ["Chest", "Incline chest press machine", "Brustpresse schräg", "machine"],
+  ["Chest", "Decline chest press machine", "Brustpresse negativ", "machine"],
+  ["Back muscles", "Wide-grip lat pulldown machine", "Latzug am Gerät – breiter Griff", "machine"],
+  ["Back muscles", "Close-grip lat pulldown machine", "Latzug am Gerät – enger Griff", "machine"],
+  ["Back muscles", "Underhand lat pulldown machine", "Latzug am Gerät – Untergriff", "machine"],
+  ["Back muscles", "Chest-supported seated row machine", "Rudermaschine sitzend mit Brustpolster", "machine"],
+  ["Back muscles", "Unsupported seated row machine", "Rudermaschine sitzend ohne Brustpolster", "machine"],
+  ["Back muscles", "Chest-supported T-bar row", "T-Bar-Rudern mit Brustpolster", "machine"],
+  ["Back muscles", "Pullover machine", "Pullover-Maschine", "machine"],
+  ["Back muscles", "Assisted pull-up machine", "Klimmzugmaschine mit Unterstützung", "machine"],
+  ["Back muscles", "Back extension machine", "Rückenstrecker am Gerät", "machine"],
+  ["Shoulders", "Lateral raise machine", "Seithebemaschine", "machine"],
+  ["Shoulders", "Shrug machine", "Shrug-Maschine", "machine"],
+  ["Arms", "Preacher curl machine", "Scottcurl-Maschine", "machine"],
+  ["Arms", "Seated triceps extension machine", "Trizepsstrecken am Gerät – sitzend", "machine"],
+  ["Arms", "Overhead triceps extension machine", "Trizepsstrecken am Gerät – über Kopf", "machine"],
+  ["Arms", "Dip machine", "Dipmaschine", "machine"],
+  ["Arms", "Assisted dip machine", "Dips mit Unterstützung", "machine"],
+  ["Arms", "Forearm machine", "Unterarmmaschine", "machine"],
+  ["Legs – front thighs", "Horizontal leg press", "Beinpresse horizontal", "machine"],
+  ["Legs – front thighs", "45-degree leg press", "Beinpresse 45°", "machine"],
+  ["Legs – front thighs", "Hack squat machine", "Hackenschmidt-Kniebeuge", "machine"],
+  ["Legs – front thighs", "Pendulum squat machine", "Pendelkniebeuge", "machine"],
+  ["Legs – front thighs", "V-squat machine", "V-Squat", "machine"],
+  ["Legs – front thighs", "Belt squat machine", "Belt Squat", "machine"],
+  ["Legs – back thighs", "Standing leg curl", "Beinbeugen stehend", "machine"],
+  ["Legs – lower legs", "Tibialis machine", "Tibialis-Maschine", "machine"],
+  ["Hips & glutes", "Hip thrust machine", "Hip-Thrust-Maschine", "machine"],
+  ["Hips & glutes", "Glute kickback machine", "Glute-Kickback-Maschine", "machine"],
+  ["Abs", "Torso rotation machine", "Rotationsmaschine", "machine"],
 ] as const;
 export const exerciseCatalog = entries.map(([group, name, de, type]) => ({ group, name, de, type }));
 export type CatalogExercise = (typeof exerciseCatalog)[number];
