@@ -1,8 +1,9 @@
 import { supabase } from "@/integrations/supabase/client";
 import { phaseSchema, type Phase } from "@/lib/cycles";
+import type { PlanColor } from "@/lib/calendar";
 
 export type Exercise = { id: string; name: string };
-export type Plan = { id: string; name: string; created_at: string };
+export type Plan = { id: string; name: string; created_at: string; color: string };
 export type PlanExercise = {
   id: string;
   plan_id: string;
@@ -36,6 +37,8 @@ export const keys = {
   openTraining: ["open-training"] as const,
   stats: ["stats"] as const,
   cycles: ["cycles"] as const,
+  planDaysAll: ["plan-days"] as const,
+  planDays: (from: string, to: string) => ["plan-days", from, to] as const,
 };
 
 export async function listExercises(): Promise<Exercise[]> {
@@ -48,12 +51,12 @@ export async function createExercise(name: string): Promise<Exercise> {
 
 export async function listPlans(): Promise<Plan[]> {
   return check(
-    await supabase.from("plans").select("id,name,created_at").order("created_at", { ascending: false }),
+    await supabase.from("plans").select("id,name,created_at,color").order("created_at", { ascending: false }),
   );
 }
 
 export async function getPlan(id: string): Promise<{ plan: Plan; items: PlanExercise[] }> {
-  const plan = check(await supabase.from("plans").select("id,name,created_at").eq("id", id).single()) as Plan;
+  const plan = check(await supabase.from("plans").select("id,name,created_at,color").eq("id", id).single()) as Plan;
   const items = check(
     await supabase
       .from("plan_exercises")
@@ -64,8 +67,8 @@ export async function getPlan(id: string): Promise<{ plan: Plan; items: PlanExer
   return { plan, items };
 }
 
-export async function createPlan(name: string): Promise<Plan> {
-  return check(await supabase.from("plans").insert({ name }).select("id,name,created_at").single());
+export async function createPlan(name: string, color: PlanColor = "lime"): Promise<Plan> {
+  return check(await supabase.from("plans").insert({ name, color }).select("id,name,created_at,color").single());
 }
 
 export async function startTraining(): Promise<Training> {
@@ -154,5 +157,24 @@ export async function addCyclePhase(cycleId: string, position: number, phase: Ph
 
 export async function deleteCyclePhase(id: string): Promise<void> {
   const { error } = await supabase.from("cycle_phases").delete().eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export type PlanDay = { id: string; plan_id: string; day: string };
+
+/** Planned trainings between two days (YYYY-MM-DD, inclusive), oldest first. */
+export async function listPlanDays(from: string, to: string): Promise<PlanDay[]> {
+  return check(await supabase.from("plan_days").select("id,plan_id,day").gte("day", from).lte("day", to).order("day").order("id"));
+}
+
+/** Puts a plan on the given days; days that already hold this plan stay as they are. */
+export async function addPlanDays(planId: string, days: string[]): Promise<void> {
+  const { error } = await supabase.from("plan_days")
+    .upsert(days.map((day) => ({ plan_id: planId, day })), { onConflict: "user_id,day,plan_id", ignoreDuplicates: true });
+  if (error) throw new Error(error.message);
+}
+
+export async function deletePlanDay(id: string): Promise<void> {
+  const { error } = await supabase.from("plan_days").delete().eq("id", id);
   if (error) throw new Error(error.message);
 }

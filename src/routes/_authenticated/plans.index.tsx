@@ -4,6 +4,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
 import { createPlan, keys, listPlans } from "@/lib/db";
+import { nextPlanColor, planColorValue, toPlanColor } from "@/lib/calendar";
 import { AppHeader, Screen } from "@/components/app/AppHeader";
 import { PlanImport } from "@/components/app/PlanTransfer";
 
@@ -17,7 +18,7 @@ function Plans() {
   const navigate = useNavigate();
   const [name, setName] = useState("");
   const plans = useQuery({ queryKey: keys.plans, queryFn: listPlans });
-  const add = useMutation({ mutationFn: createPlan, onSuccess: (p) => navigate({ to: "/plans/$planId", params: { planId: p.id } }), onError: (e) => toast.error(e.message) });
+  const add = useMutation({ mutationFn: (planName: string) => createPlan(planName, nextPlanColor((plans.data ?? []).map((p) => p.color))), onSuccess: (p) => navigate({ to: "/plans/$planId", params: { planId: p.id } }), onError: (e) => toast.error(e.message) });
   return (
     <Screen>
       <AppHeader title={t("Plans")} back={{ to: "/home" }} />
@@ -30,7 +31,7 @@ function Plans() {
       </form>
       <ul className="flex flex-col gap-3">
         {plans.data?.map((p) => (
-          <li key={p.id}><Link to="/plans/$planId" params={{ planId: p.id }} className="block truncate rounded-2xl bg-card p-4 font-display text-2xl font-bold uppercase">{p.name}</Link></li>
+          <li key={p.id}><Link to="/plans/$planId" params={{ planId: p.id }} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl bg-card p-4 font-display text-2xl font-bold uppercase"><span aria-hidden className="h-4 w-4 shrink-0 rounded-full" style={{ backgroundColor: planColorValue[toPlanColor(p.color)] }} /><span className="truncate">{p.name}</span></Link></li>
         ))}
       </ul>
       {plans.data?.length === 0 ? <p className="text-muted-foreground">{t("No plans yet.")}</p> : null}

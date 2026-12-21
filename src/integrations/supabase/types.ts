@@ -103,6 +103,39 @@ export type Database = {
         }
         Relationships: []
       }
+      plan_days: {
+        Row: {
+          created_at: string
+          day: string
+          id: string
+          plan_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day: string
+          id?: string
+          plan_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          id?: string
+          plan_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_days_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_exercises: {
         Row: {
           exercise_id: string
@@ -157,6 +190,7 @@ export type Database = {
       }
       plans: {
         Row: {
+          color: string
           created_at: string
           id: string
           name: string
@@ -164,12 +198,14 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          color?: string
           created_at?: string
           id?: string
           name: string
           user_id?: string
         }
         Update: {
+          color?: string
           created_at?: string
           id?: string
           name?: string

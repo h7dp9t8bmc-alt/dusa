@@ -11,6 +11,7 @@ import { getOpenTraining, keys, startTraining } from "@/lib/db";
 import { formatDateTime } from "@/lib/workout";
 import { Screen } from "@/components/app/AppHeader";
 import { OneRepMaxCalculator } from "@/components/app/OneRepMaxCalculator";
+import { HomeCalendar } from "@/components/app/HomeCalendar";
 
 export const Route = createFileRoute("/_authenticated/home")({
   validateSearch: (s: Record<string, unknown>): { customize?: boolean } => s["customize"] === true || s["customize"] === "true" ? { customize: true } : {},
@@ -69,8 +70,8 @@ function Home() {
 
       <div className="grid grid-cols-2 gap-4" role="region" aria-label={t("Home widgets")}>
         {preferences.home_layout.filter((w) => w.visible && widgetIds.includes(w.id)).map((w) => <div key={w.id} data-widget={w.id} data-testid={`widget-${w.id}`}
-          className={`min-w-0 ${w.size === "small" ? "col-span-1" : "col-span-2"} ${w.size === "large" && w.id === "calculator" ? "min-h-96" : ""}`}>
-          {w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : <button
+          className={`min-w-0 ${w.size === "small" && w.id !== "calendar" ? "col-span-1" : "col-span-2"} ${w.size === "large" && w.id === "calculator" ? "min-h-96" : ""}`}>
+          {w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : w.id === "calendar" ? <HomeCalendar /> : <button
             onClick={() => w.id === "start" ? start.mutate() : navigate({ to: w.id === "plans" ? "/plans" : w.id === "health" ? "/health" : "/stats" })}
             disabled={w.id === "start" && start.isPending}
             className={`flex w-full flex-col justify-between rounded-3xl p-5 text-left active:scale-[0.98] disabled:opacity-70 ${w.size === "large" ? "h-48" : w.size === "wide" ? "h-32" : "h-36"} ${w.id === "start" ? "bg-primary text-primary-foreground shadow-[var(--shadow-glow)]" : "bg-card"}`}>

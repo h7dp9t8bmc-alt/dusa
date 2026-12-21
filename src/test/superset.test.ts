@@ -45,7 +45,7 @@ describe("supersets", () => {
   });
   it("keeps supersets in exported and imported plans", () => {
     const item = (id: string, name: string, g: string | null) => ({ id, plan_id: "p", exercise_id: id, position: 0, target_sets: 3, target_reps: 8, target_weight: 50, superset_group: g, exercises: { name } });
-    const doc = planDocument({ id: "p", name: "Plan", created_at: "" }, [item("1", "Bench", "g"), item("2", "Row", "g"), item("3", "Squat", null)]);
+    const doc = planDocument({ id: "p", name: "Plan", created_at: "", color: "lime" }, [item("1", "Bench", "g"), item("2", "Row", "g"), item("3", "Squat", null)]);
     expect(parsePlan(serializePlan(doc)).exercises.map((e) => e.superset)).toEqual([0, 0, undefined]);
   });
 });

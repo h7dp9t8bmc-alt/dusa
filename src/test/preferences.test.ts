@@ -6,18 +6,22 @@ describe("Personal settings", () => {
     const p = normalizePreferences({ language: "de", accent: "blue", home_layout: [
       { id: "stats", size: "large", visible: false }, { id: "stats", size: "small", visible: true },
     ] });
-    expect(p.home_layout.map((w) => w.id)).toEqual(["stats", "start", "plans", "calculator", "health"]);
+    expect(p.home_layout.map((w) => w.id)).toEqual(["stats", "start", "calendar", "plans", "calculator", "health"]);
     expect(p.home_layout[0]).toEqual({ id: "stats", size: "large", visible: false });
     expect(p.language).toBe("de"); expect(p.accent).toBe("blue");
   });
   it("keeps a saved layout when it still contains a retired tile", () => {
     const p = normalizePreferences({ home_layout: [{ id: "cycles", size: "wide", visible: true }, { id: "health", size: "small", visible: false }] });
     expect(p.home_layout[0]).toEqual({ id: "health", size: "small", visible: false });
-    expect(p.home_layout.map((w) => w.id)).toEqual(["health", "start", "plans", "stats", "calculator"]);
+    expect(p.home_layout.map((w) => w.id)).toEqual(["health", "start", "calendar", "plans", "stats", "calculator"]);
+  });
+  it("puts the calendar right below Start training in a layout saved before it existed", () => {
+    const p = normalizePreferences({ home_layout: ["start", "plans", "stats", "calculator", "health"].map((id) => ({ id, size: "small", visible: true })) });
+    expect(p.home_layout.map((w) => w.id)).toEqual(["start", "calendar", "plans", "stats", "calculator", "health"]);
   });
   it("moves a widget without changing its size or visibility", () => {
-    const all = moveWidget(defaultLayout, "plans", -1);
-    expect(all.map((w) => w.id)).toEqual(["plans", "start", "stats", "calculator", "health"]);
+    const all = moveWidget(defaultLayout, "calendar", -1);
+    expect(all.map((w) => w.id)).toEqual(["calendar", "start", "plans", "stats", "calculator", "health"]);
     expect(all[0]).toEqual(defaultLayout[1]);
     expect(moveWidget(defaultLayout, "start", -1)).toBe(defaultLayout);
   });

@@ -53,3 +53,6 @@ use the editor.
 
 ## Training cycles
 - Keep periodization rules (rep ranges, phase lengths, deload math, week calculation) in the pure cycles helper and derive weeks from the cycle start date and its phases instead of storing them; training screens read the running week through the shared cycle hook, so one rule change reaches every screen.
+
+## Calendar
+- Store only which plan is planned on which day (owner-only plan_days) and the plan color on the plan; compute the month grid, repeats and cycle weeks in pure helpers, so the calendar never duplicates plan or cycle data.

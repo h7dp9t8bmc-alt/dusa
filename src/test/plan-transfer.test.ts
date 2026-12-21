@@ -14,7 +14,7 @@ describe("JSON plan transfer", () => {
     expect(parsePlan(sharePlanUrl(document, "https://example.com"))).toEqual(document);
   });
   it("exports only plan targets, without account IDs or workout history", () => {
-    expect(planDocument({ id: "private-plan", name: "Strength", created_at: "2026-12-01" }, [{
+    expect(planDocument({ id: "private-plan", name: "Strength", created_at: "2026-12-01", color: "lime" }, [{
       id: "private-item", plan_id: "private-plan", exercise_id: "private-exercise", position: 0,
       target_sets: 3, target_reps: 8, target_weight: 62.5, superset_group: null, exercises: { name: "Bench press" },
     }])).toEqual({ version: 1, name: "Strength", exercises: [{ name: "Bench press", sets: 3, reps: 8, weight: 62.5 }] });

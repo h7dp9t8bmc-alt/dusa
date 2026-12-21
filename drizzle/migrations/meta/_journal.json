@@ -43,6 +43,13 @@
       "when": 1797845666579,
       "tag": "0005_create_training_cycles",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797846677285,
+      "tag": "0006_plan_colors_and_calendar",
+      "breakpoints": true
     }
   ]
 }

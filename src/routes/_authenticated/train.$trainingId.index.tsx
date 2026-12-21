@@ -5,12 +5,13 @@ import { useMemo, useState } from "react";
 import { Check, ChevronRight, Flag, Plus, Search, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { createExercise, getPlan, getTraining, keys, listExercises, listPlans, listTrainingSets } from "@/lib/db";
+import { createExercise, getPlan, getTraining, keys, listExercises, listPlanDays, listPlans, listTrainingSets } from "@/lib/db";
 import { formatDateTime, planBlocks } from "@/lib/workout";
 import { AppHeader, BottomBar, Screen } from "@/components/app/AppHeader";
 import { Button } from "@/components/ui/button";
 import { CycleBanner, useCycleWeek } from "@/components/app/CycleBanner";
 import { deloadMinWeight, deloadSets } from "@/lib/cycles";
+import { isoDay, planColorValue, toPlanColor } from "@/lib/calendar";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/")({
   validateSearch: (s: Record<string, unknown>): { choose?: boolean } =>
@@ -45,6 +46,11 @@ function ChoosePlan({ trainingId }: { trainingId: string }) {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const plans = useQuery({ queryKey: keys.plans, queryFn: listPlans });
+  const today = isoDay(new Date());
+  const planned = useQuery({ queryKey: keys.planDays(today, today), queryFn: () => listPlanDays(today, today) });
+  const plannedIds = new Set(planned.data?.map((d) => d.plan_id));
+  // Plans the calendar holds for today come first.
+  const ordered = [...(plans.data ?? [])].sort((a, b) => Number(plannedIds.has(b.id)) - Number(plannedIds.has(a.id)));
   const pick = useMutation({
     mutationFn: async (planId: string | null) => {
       const { error } = await supabase.from("trainings").update({ plan_id: planId }).eq("id", trainingId);
@@ -75,13 +81,19 @@ function ChoosePlan({ trainingId }: { trainingId: string }) {
         <p className="rounded-2xl bg-card p-4 text-muted-foreground">{t("No plans yet. Create one under Plan training.")}</p>
       ) : null}
       <ul className="flex flex-col gap-3">
-        {plans.data?.map((p) => (
+        {ordered.map((p) => (
           <li key={p.id}>
             <button
               onClick={() => pick.mutate(p.id)}
               className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-card p-4 text-left"
             >
-              <span className="truncate font-display text-2xl font-bold uppercase">{p.name}</span>
+              <span className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                <span aria-hidden className="h-4 w-4 shrink-0 rounded-full" style={{ backgroundColor: planColorValue[toPlanColor(p.color)] }} />
+                <span className="min-w-0">
+                  <span className="block truncate font-display text-2xl font-bold uppercase">{p.name}</span>
+                  {plannedIds.has(p.id) ? <span className="block text-sm font-semibold text-primary">{t("Planned for today")}</span> : null}
+                </span>
+              </span>
               <ChevronRight className="h-6 w-6 shrink-0 text-muted-foreground" />
             </button>
           </li>

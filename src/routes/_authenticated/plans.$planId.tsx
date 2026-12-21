@@ -9,6 +9,7 @@ import { createExercise, getPlan, keys, listExercises, type PlanExercise } from 
 import { movePlanBlock, planBlocks } from "@/lib/workout";
 import { AppHeader, Screen } from "@/components/app/AppHeader";
 import { ExerciseCatalog } from "@/components/app/ExerciseCatalog";
+import { planColorNames, planColors, planColorValue, toPlanColor } from "@/lib/calendar";
 import { exerciseLabel, matchingExercise, type CatalogExercise } from "@/lib/exercise-catalog";
 import { PlanExport } from "@/components/app/PlanTransfer";
 import { Button } from "@/components/ui/button";
@@ -62,7 +63,7 @@ function PlanEdit() {
   async function del() {
     const { error } = await supabase.from("plans").delete().eq("id", planId);
     if (error) { toast.error(error.message); return; }
-    qc.invalidateQueries({ queryKey: keys.plans }); navigate({ to: "/plans" });
+    qc.invalidateQueries({ queryKey: keys.plans }); qc.invalidateQueries({ queryKey: keys.planDaysAll }); navigate({ to: "/plans" });
   }
   const used = new Set(plan.data?.items.map((i) => i.exercise_id));
   const blocks = planBlocks(plan.data?.items ?? []);
@@ -135,6 +136,18 @@ function PlanEdit() {
     <Screen>
       <AppHeader title={plan.data?.plan.name ?? t("Plan")} back={{ to: "/plans" }} right={<button aria-label={t("Delete plan")} onClick={del} className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-destructive"><Trash2 className="h-5 w-5" /></button>} />
       {plan.data ? <div className="mb-4 flex"><PlanExport plan={plan.data.plan} items={plan.data.items} /></div> : null}
+      {plan.data ? <div className="mb-5 rounded-2xl bg-card p-4">
+        <p id="plan-color-label" className="mb-1 text-sm font-semibold">{t("Plan color")}</p>
+        <p className="mb-3 text-sm text-muted-foreground">{t("This color marks the plan in the calendar.")}</p>
+        <div role="radiogroup" aria-labelledby="plan-color-label" className="flex flex-wrap gap-3">
+          {planColors.map((c) => {
+            const active = toPlanColor(plan.data.plan.color) === c;
+            return <button key={c} type="button" role="radio" aria-checked={active} aria-label={t(planColorNames[c])}
+              onClick={async () => { await run(supabase.from("plans").update({ color: c }).eq("id", planId)); qc.invalidateQueries({ queryKey: keys.plans }); }}
+              className={`h-11 w-11 rounded-full ${active ? "ring-4 ring-foreground ring-offset-2 ring-offset-card" : ""}`} style={{ backgroundColor: planColorValue[c] }} />;
+          })}
+        </div>
+      </div> : null}
       <fieldset disabled={savingOrder} className="min-w-0">
       <ul aria-label={t("Plan exercises")} aria-busy={savingOrder} className="mb-6 flex flex-col gap-3">
         {blocks.map((b, index) => {

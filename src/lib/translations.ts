@@ -60,6 +60,13 @@ export const german: Record<string, string> = {
   "Could not save the cycle. Please try again.": "Der Zyklus konnte nicht gespeichert werden. Bitte versuche es erneut.", "Please enter a name and a start date.": "Bitte gib einen Namen und ein Startdatum ein.",
   "Delete this cycle?": "Diesen Zyklus löschen?", "The cycle and all its phases will be deleted. Your plans and trainings stay.": "Der Zyklus und alle seine Phasen werden gelöscht. Deine Pläne und Trainings bleiben erhalten.",
   "Sets and weight reduced for the deload week": "Sätze und Gewicht für die Deload-Woche reduziert", "The app applies this for you: fewer sets and 10 % less weight are already filled in.": "Die App übernimmt das für dich: weniger Sätze und 10 % weniger Gewicht sind bereits eingetragen.",
+  "Calendar": "Kalender", "Today": "Heute", "Nothing planned today": "Heute nichts geplant", "Nothing planned": "Nichts geplant", "Planned for today": "Für heute geplant",
+  "Previous month": "Vorheriger Monat", "Next month": "Nächster Monat", "Previous year": "Vorheriges Jahr", "Next year": "Nächstes Jahr", "Choose month and year": "Monat und Jahr wählen",
+  "Open calendar": "Kalender öffnen", "Close calendar": "Kalender schließen", "Plan this day": "Diesen Tag planen", "Training plan": "Trainingsplan", "Repeat": "Wiederholen",
+  "Only this day": "Nur dieser Tag", "Weekly for 4 weeks": "Wöchentlich für 4 Wochen", "Weekly for 8 weeks": "Wöchentlich für 8 Wochen", "Weekly for 12 weeks": "Wöchentlich für 12 Wochen",
+  "Weekly until the cycle ends": "Wöchentlich bis zum Ende des Zyklus", "Add to calendar": "In den Kalender eintragen", "Remove from this day": "Von diesem Tag entfernen",
+  "Could not save the calendar. Please try again.": "Der Kalender konnte nicht gespeichert werden. Bitte versuche es erneut.", "planned": "geplant",
+  "Plan color": "Farbe des Plans", "This color marks the plan in the calendar.": "Mit dieser Farbe erscheint der Plan im Kalender.", "Yellow": "Gelb", "Pink": "Pink", "Teal": "Türkis", "Red": "Rot",
 };
 export type Language = "en" | "de";
 export function translate(language: Language, text: string) { return language === "de" ? german[text] ?? text : text; }

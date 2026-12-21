@@ -30,3 +30,7 @@
 - [x] Create macrocycles with phases (4–8 weeks, goal, deload every 4th or 5th week) and weekly overview.
 - [x] Show the current phase in training and apply the deload automatically (half the sets, 10 % less weight).
 - [x] Open cycles from Plan training instead of a home tile.
+
+# Calendar
+- [x] Calendar bar on home below Start training that expands to a month view with month and year switching.
+- [x] Put plans on days (once or weekly), one color per plan, cycle weeks and deload weeks shown.
