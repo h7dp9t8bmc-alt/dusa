@@ -37,3 +37,7 @@
 
 # Menu rework
 - [x] Language and Appearance collapsed in the menu, eight accent colors, "Connect apps" entry with an overview page.
+
+# Direct home editing
+- [x] Replace the separate layout dialog with marked widgets, drag/reorder and resize controls directly on home; keep save/cancel and show/hide.
+- [x] Check mouse/touch editing, side-by-side tiles, saving and cancelling in the running app (settings requests stubbed to leave the owner's layout untouched).

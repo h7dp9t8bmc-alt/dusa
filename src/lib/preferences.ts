@@ -42,3 +42,17 @@ export function moveWidget(layout: Widget[], id: WidgetId, direction: -1 | 1): W
   if (!a || !b) return layout;
   const copy = [...layout]; copy[index] = b; copy[to] = a; return copy;
 }
+export function placeWidget(layout: Widget[], id: WidgetId, target: WidgetId): Widget[] {
+  const source = layout.find((w) => w.id === id), index = layout.findIndex((w) => w.id === target);
+  if (!source || index < 0 || id === target) return layout;
+  const copy = layout.filter((w) => w.id !== id);
+  copy.splice(index, 0, source);
+  return copy;
+}
+export function resizedWidget(size: Widget["size"], dx: number, dy: number): Widget["size"] {
+  if (dx < -45) return "small";
+  if (dy > 45) return "large";
+  if (dy < -45) return "wide";
+  if (dx > 45 && size === "small") return "wide";
+  return size;
+}

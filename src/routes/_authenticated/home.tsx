@@ -5,7 +5,7 @@ import { useState } from "react";
 import { AppMenu } from "@/components/app/AppMenu";
 import { LayoutEditor } from "@/components/app/LayoutEditor";
 import { usePreferences } from "@/components/app/PreferencesProvider";
-import { widgetIds, widgetNames } from "@/lib/preferences";
+import { widgetIds, widgetNames, type Widget } from "@/lib/preferences";
 import { toast } from "sonner";
 import { getOpenTraining, keys, startTraining } from "@/lib/db";
 import { formatDateTime } from "@/lib/workout";
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/home")({
 });
 
 function Home() {
-  const { preferences, t } = usePreferences();
+  const { preferences, loading, t } = usePreferences();
   const { customize: fromMenu } = Route.useSearch();
   const [customize, setCustomize] = useState(false);
   const navigate = useNavigate();
@@ -44,6 +44,16 @@ function Home() {
     },
     onError: (e) => toast.error(e.message),
   });
+
+  const renderWidget = (w: Widget) => (w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : w.id === "calendar" ? <HomeCalendar /> : <button
+            onClick={() => w.id === "start" ? start.mutate() : navigate({ to: w.id === "plans" ? "/plans" : w.id === "health" ? "/health" : "/stats" })}
+            disabled={w.id === "start" && start.isPending}
+            className={`flex w-full flex-col justify-between rounded-3xl p-5 text-left active:scale-[0.98] disabled:opacity-70 ${w.size === "large" ? "h-48" : w.size === "wide" ? "h-32" : "h-36"} ${w.id === "start" ? "bg-primary text-primary-foreground shadow-[var(--shadow-glow)]" : "bg-card"}`}>
+            {w.id === "start" ? <Play className="h-9 w-9 fill-current" /> : w.id === "plans" ? <ClipboardList className="h-8 w-8 text-accent" /> : w.id === "health" ? <HeartPulse className="h-8 w-8 text-primary" /> : <BarChart3 className="h-8 w-8 text-chart-3" />}
+            <span className={`w-full break-words font-display font-bold uppercase leading-tight ${w.size === "large" ? "text-4xl" : "text-xl"}`}>{t(w.id === "start" && start.isPending ? t("Starting…") : widgetNames[w.id])}</span>
+          </button>);
+  const editing = customize || fromMenu;
+  const closeEditor = () => { setCustomize(false); if (fromMenu) navigate({ to: "/home", search: {}, replace: true }); };
 
   return (
     <Screen>
@@ -68,19 +78,12 @@ function Home() {
         </button>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-4" role="region" aria-label={t("Home widgets")}>
+      {editing ? loading ? <p role="status">{t("Loading…")}</p> : <LayoutEditor onClose={closeEditor} renderWidget={renderWidget} /> : <div className="grid grid-cols-2 gap-4" role="region" aria-label={t("Home widgets")}>
         {preferences.home_layout.filter((w) => w.visible && widgetIds.includes(w.id)).map((w) => <div key={w.id} data-widget={w.id} data-testid={`widget-${w.id}`}
-          className={`min-w-0 ${w.size === "small" && w.id !== "calendar" ? "col-span-1" : "col-span-2"} ${w.size === "large" && w.id === "calculator" ? "min-h-96" : ""}`}>
-          {w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : w.id === "calendar" ? <HomeCalendar /> : <button
-            onClick={() => w.id === "start" ? start.mutate() : navigate({ to: w.id === "plans" ? "/plans" : w.id === "health" ? "/health" : "/stats" })}
-            disabled={w.id === "start" && start.isPending}
-            className={`flex w-full flex-col justify-between rounded-3xl p-5 text-left active:scale-[0.98] disabled:opacity-70 ${w.size === "large" ? "h-48" : w.size === "wide" ? "h-32" : "h-36"} ${w.id === "start" ? "bg-primary text-primary-foreground shadow-[var(--shadow-glow)]" : "bg-card"}`}>
-            {w.id === "start" ? <Play className="h-9 w-9 fill-current" /> : w.id === "plans" ? <ClipboardList className="h-8 w-8 text-accent" /> : w.id === "health" ? <HeartPulse className="h-8 w-8 text-primary" /> : <BarChart3 className="h-8 w-8 text-chart-3" />}
-            <span className={`w-full break-words font-display font-bold uppercase leading-tight ${w.size === "large" ? "text-4xl" : "text-xl"}`}>{t(w.id === "start" && start.isPending ? t("Starting…") : widgetNames[w.id])}</span>
-          </button>}
+          className={`min-w-0 ${w.size === "small" ? "col-span-1" : "col-span-2"} ${w.size === "large" && w.id === "calculator" ? "min-h-96" : ""}`}>
+          {renderWidget(w)}
         </div>)}
-      </div>
-      {customize || fromMenu ? <LayoutEditor onClose={() => { setCustomize(false); if (fromMenu) navigate({ to: "/home", search: {}, replace: true }); }} /> : null}
+      </div>}
     </Screen>
   );
 }

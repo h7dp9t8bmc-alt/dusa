@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { defaultLayout, moveWidget, normalizePreferences } from "@/lib/preferences";
+import { defaultLayout, moveWidget, normalizePreferences, placeWidget, resizedWidget } from "@/lib/preferences";
 import { translate } from "@/lib/translations";
 describe("Personal settings", () => {
+  it("places a dragged tile at the target while keeping its settings", () => {
+    const moved = placeWidget(defaultLayout, "health", "plans");
+    expect(moved.map((w) => w.id)).toEqual(["start", "calendar", "health", "plans", "stats", "calculator"]);
+    expect(moved[2]).toEqual(defaultLayout[5]);
+    expect(placeWidget(defaultLayout, "plans", "health").map((w) => w.id)).toEqual(["start", "calendar", "stats", "calculator", "health", "plans"]);
+    expect(placeWidget(defaultLayout, "start", "start")).toBe(defaultLayout);
+  });
+  it("resizes tiles to half width, full width or a taller tile", () => {
+    expect(resizedWidget("wide", -80, 0)).toBe("small");
+    expect(resizedWidget("small", 80, 0)).toBe("wide");
+    expect(resizedWidget("wide", 0, 80)).toBe("large");
+    expect(resizedWidget("large", 0, -80)).toBe("wide");
+    expect(resizedWidget("small", 10, 10)).toBe("small");
+  });
   it("keeps every widget once, including hidden widgets", () => {
     const p = normalizePreferences({ language: "de", accent: "blue", home_layout: [
       { id: "stats", size: "large", visible: false }, { id: "stats", size: "small", visible: true },

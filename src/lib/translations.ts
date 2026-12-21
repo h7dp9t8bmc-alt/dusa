@@ -1,4 +1,6 @@
 export const german: Record<string, string> = {
+  "Drag tiles by the grip. Drag the corner to resize, or use the size buttons.": "Ziehe Kacheln am Griff an eine andere Stelle. Ziehe die Ecke zum Vergrößern oder Verkleinern – oder nutze die Größenknöpfe.",
+  "Drag tile": "Kachel verschieben", "Resize tile": "Kachelgröße ändern", "Hidden tiles": "Ausgeblendete Kacheln", "Home layout saved": "Startseite gespeichert",
   "Choose by muscle group": "Nach Muskelgruppe auswählen", "Choose a body area, then a muscle group and an exercise.": "Wähle einen Körperbereich, dann eine Muskelgruppe und eine Übung.",
   "Upper body": "Oberkörper", "Lower body": "Unterkörper", "Chest": "Brust", "Shoulders": "Schultern", "Arms": "Arme", "Abs": "Bauch",
   "Back muscles": "Rücken", "Hips & glutes": "Hüfte & Gesäß", "Legs – front thighs": "Beine – vordere Oberschenkel", "Legs – back thighs": "Beine – hintere Oberschenkel", "Legs – lower legs": "Beine – Unterschenkel",
