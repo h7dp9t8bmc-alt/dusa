@@ -62,4 +62,4 @@
 
 # Uploaded cable exercise list
 - [x] Add all supplied cable exercises and individual variants to the existing body regions, without duplicating existing entries.
- [x] Check classification tests and cable selection in the running app: 96 tests passed; all cable entries checked in German/English and phone width, without changing the owner’s plans.
+- [x] Check classification tests and cable selection in the running app: 96 tests passed; all cable entries checked in German/English and phone width, without changing the owner’s plans.
