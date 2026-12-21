@@ -24,7 +24,7 @@ describe("muscle-group exercise selection", () => {
   it("filters a muscle group by machine, cable, free-weight or bodyweight", () => {
     expect(exercisesForGroup("Chest", "machine").map((e) => e.name)).toEqual(["Chest press machine", "Pec deck", "Flat chest press machine", "Incline chest press machine", "Decline chest press machine"]);
     expect(exercisesForGroup("Chest", "cable").map((e) => e.name)).toEqual(["Cable chest fly", "High-to-low cable fly", "Mid-height cable fly", "Low-to-high cable fly", "Standing cable chest press", "Bench cable chest press"]);
-    expect(exercisesForGroup("Chest", "free").map((e) => e.name)).toEqual(["Bench press", "Dumbbell bench press", "Incline bench press"]);
+    expect(exercisesForGroup("Chest", "free").map((e) => e.name)).toEqual(["Bench press", "Dumbbell bench press", "Incline bench press", "Decline barbell bench press", "Incline dumbbell bench press", "Decline dumbbell bench press", "Dumbbell fly", "Dumbbell pullover"]);
     expect(exercisesForGroup("Chest", "bodyweight").map((e) => e.name)).toEqual(["Push-up"]);
     expect(exercisesForGroup("Legs – front thighs", "machine").map((e) => e.name)).toEqual(["Leg press", "Leg extension", "Horizontal leg press", "45-degree leg press", "Hack squat machine", "Pendulum squat machine", "V-squat machine", "Belt squat machine"]);
     expect(exercisesForGroup("Legs – lower legs", "bodyweight").map((e) => e.name)).toContain("Tibialis raise (dorsiflexion)");
@@ -143,6 +143,114 @@ describe("muscle-group exercise selection", () => {
   ]
 ])("sorts the uploaded cable exercises into %s", (group, names) => {
     expect(exercisesForGroup(group as string, "cable").map((entry) => entry.name)).toEqual(expect.arrayContaining(names as string[]));
+    for (const name of names) expect(exerciseCatalog.find((entry) => entry.name === name)?.group).toBe(group);
+  });
+  it.each([
+  [
+    "Chest",
+    [
+      "Decline barbell bench press",
+      "Incline dumbbell bench press",
+      "Decline dumbbell bench press",
+      "Dumbbell fly",
+      "Dumbbell pullover",
+      "Bench press",
+      "Dumbbell bench press",
+      "Incline bench press"
+    ]
+  ],
+  [
+    "Back muscles",
+    [
+      "Conventional deadlift",
+      "Sumo deadlift",
+      "Trap bar deadlift",
+      "Bent-over barbell row",
+      "Pendlay row",
+      "Single-arm dumbbell row",
+      "Incline bench dumbbell row",
+      "T-bar row"
+    ]
+  ],
+  [
+    "Shoulders",
+    [
+      "Seated barbell shoulder press",
+      "Standing barbell shoulder press",
+      "Seated dumbbell shoulder press",
+      "Standing dumbbell shoulder press",
+      "Arnold press",
+      "Dumbbell front raise",
+      "Bent-over dumbbell lateral raise",
+      "Barbell upright row",
+      "Dumbbell shrug",
+      "Barbell snatch",
+      "Barbell jerk",
+      "Lateral raise"
+    ]
+  ],
+  [
+    "Arms",
+    [
+      "Barbell biceps curl",
+      "EZ-bar biceps curl",
+      "Incline dumbbell curl",
+      "Concentration curl",
+      "Free-weight preacher curl",
+      "Free-weight wrist curl",
+      "Free-weight wrist extension",
+      "Close-grip bench press",
+      "French press / skull crusher",
+      "Dumbbell triceps kickback",
+      "Dumbbell biceps curl",
+      "Hammer curl",
+      "Overhead triceps extension"
+    ]
+  ],
+  [
+    "Legs – front thighs",
+    [
+      "Barbell back squat",
+      "Barbell front squat",
+      "Goblet squat",
+      "Dumbbell lunge",
+      "Bulgarian split squat",
+      "Weighted step-up"
+    ]
+  ],
+  [
+    "Legs – back thighs",
+    [
+      "Good morning",
+      "Romanian deadlift"
+    ]
+  ],
+  [
+    "Legs – lower legs",
+    [
+      "Barbell standing calf raise",
+      "Dumbbell standing calf raise"
+    ]
+  ],
+  [
+    "Hips & glutes",
+    [
+      "Kettlebell swing",
+      "Barbell clean",
+      "Hip thrust"
+    ]
+  ],
+  [
+    "Abs",
+    [
+      "Weighted Russian twist",
+      "Dumbbell side bend",
+      "Farmer's walk",
+      "Turkish get-up"
+    ]
+  ]
+])("sorts the uploaded free-weight exercises into %s", (group, names) => {
+    expect(exercisesForGroup(group as string, "free").map((entry) => entry.name)).toEqual(expect.arrayContaining(names as string[]));
     for (const name of names) expect(exerciseCatalog.find((entry) => entry.name === name)?.group).toBe(group);
   });
   it("keeps every catalog name unique in each language", () => {

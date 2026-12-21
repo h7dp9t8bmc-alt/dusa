@@ -63,3 +63,7 @@
 # Uploaded cable exercise list
 - [x] Add all supplied cable exercises and individual variants to the existing body regions, without duplicating existing entries.
 - [x] Check classification tests and cable selection in the running app: 96 tests passed; all cable entries checked in German/English and phone width, without changing the owner’s plans.
+
+# Uploaded free-weight exercise list
+- [x] Add supplied free-weight exercises and variants to existing body regions, retaining existing names and plans; mark full-body movements explicitly.
+- [x] Check classification tests and German/English free-weight selection on desktop and phone: 105 tests passed; all entries checked in the running app without changing plans.
