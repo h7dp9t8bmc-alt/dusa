@@ -59,7 +59,7 @@ export const german: Record<string, string> = {
   "Up to 10 % less weight.": "Bis zu 10 % weniger Gewicht.", "End every set with 3 to 5 reps in reserve, never train to failure.": "Jeden Satz mit 3 bis 5 Wiederholungen in Reserve beenden, nie bis zum Muskelversagen.", "Do not try new exercises.": "Keine neuen Übungen ausprobieren.",
   "Could not save the cycle. Please try again.": "Der Zyklus konnte nicht gespeichert werden. Bitte versuche es erneut.", "Please enter a name and a start date.": "Bitte gib einen Namen und ein Startdatum ein.",
   "Delete this cycle?": "Diesen Zyklus löschen?", "The cycle and all its phases will be deleted. Your plans and trainings stay.": "Der Zyklus und alle seine Phasen werden gelöscht. Deine Pläne und Trainings bleiben erhalten.",
-  "Sets reduced for the deload week": "Sätze für die Deload-Woche reduziert",
+  "Sets and weight reduced for the deload week": "Sätze und Gewicht für die Deload-Woche reduziert", "The app applies this for you: fewer sets and 10 % less weight are already filled in.": "Die App übernimmt das für dich: weniger Sätze und 10 % weniger Gewicht sind bereits eingetragen.",
 };
 export type Language = "en" | "de";
 export function translate(language: Language, text: string) { return language === "de" ? german[text] ?? text : text; }

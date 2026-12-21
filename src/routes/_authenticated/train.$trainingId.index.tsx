@@ -10,7 +10,7 @@ import { formatDateTime, planBlocks } from "@/lib/workout";
 import { AppHeader, BottomBar, Screen } from "@/components/app/AppHeader";
 import { Button } from "@/components/ui/button";
 import { CycleBanner, useCycleWeek } from "@/components/app/CycleBanner";
-import { deloadSets } from "@/lib/cycles";
+import { deloadMinWeight, deloadSets } from "@/lib/cycles";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/")({
   validateSearch: (s: Record<string, unknown>): { choose?: boolean } =>
@@ -98,6 +98,7 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
   const [q, setQ] = useState("");
   const deload = useCycleWeek().active?.week.deload ?? false;
   const targetSets = (planned: number) => deload ? deloadSets(planned) : planned;
+  const targetWeight = (planned: number) => deload ? deloadMinWeight(Number(planned)) : planned;
   const exercises = useQuery({ queryKey: keys.exercises, queryFn: listExercises });
   const plan = useQuery({ queryKey: keys.plan(planId ?? ""), queryFn: () => getPlan(planId ?? ""), enabled: !!planId });
   const sets = useQuery({ queryKey: keys.trainingSets(trainingId), queryFn: () => listTrainingSets(trainingId) });
@@ -169,12 +170,12 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
       {planItems.length ? (
         <>
           <h2 className="mb-2 text-lg font-bold uppercase text-muted-foreground">{t("From plan")}</h2>
-          {deload ? <p className="mb-2 text-sm text-accent">{t("Sets reduced for the deload week")}</p> : null}
+          {deload ? <p className="mb-2 text-sm text-accent">{t("Sets and weight reduced for the deload week")}</p> : null}
           <ul className="mb-6 flex flex-col gap-2">
             {planItems.map((block) => {
               if (block.kind === "single") {
                 const i = block.item;
-                return row(i.exercise_id, i.exercises?.name ?? "", `${targetSets(i.target_sets)} × ${i.target_reps} @ ${i.target_weight} kg`);
+                return row(i.exercise_id, i.exercises?.name ?? "", `${targetSets(i.target_sets)} × ${i.target_reps} @ ${targetWeight(i.target_weight)} kg`);
               }
               const counts = block.items.map((item) => doneCount.get(item.exercise_id) ?? 0);
               const complete = block.items.every((item, index) => (counts[index] ?? 0) >= targetSets(item.target_sets));
@@ -185,7 +186,7 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
                     <p className="mb-2 text-xs font-bold uppercase text-primary">{t("Superset")}</p>
                     {block.items.map((item, index) => <div key={item.id} className={index ? "mt-3" : ""}>
                       <p className="break-words text-lg font-semibold">{index === 0 ? "A" : "B"} · {item.exercises?.name}</p>
-                      <p className="text-sm text-muted-foreground">{targetSets(item.target_sets)} × {item.target_reps} @ {item.target_weight} kg · {counts[index]} {t("done")}</p>
+                      <p className="text-sm text-muted-foreground">{targetSets(item.target_sets)} × {item.target_reps} @ {targetWeight(item.target_weight)} kg · {counts[index]} {t("done")}</p>
                     </div>)}
                   </div>
                   {complete ? <Check className="h-6 w-6 shrink-0 text-primary" /> : <ChevronRight className="h-6 w-6 shrink-0 text-muted-foreground" />}

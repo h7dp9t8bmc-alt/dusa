@@ -11,7 +11,7 @@ import { AppHeader, BottomBar, Screen } from "@/components/app/AppHeader";
 import { Button } from "@/components/ui/button";
 import { SetPicker } from "@/components/app/SetPicker";
 import { useCycleWeek } from "@/components/app/CycleBanner";
-import { deloadSets } from "@/lib/cycles";
+import { deloadDraft } from "@/lib/cycles";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/exercise/$exerciseId")({
   head: () => ({ meta: [{ title: "Exercise — RepLog" }, { name: "description", content: "Log your sets." }, { property: "og:title", content: "Exercise — RepLog" }, { property: "og:description", content: "Log your sets." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
@@ -44,8 +44,9 @@ function ExercisePage() {
     const current = (history.data as (SetRow & { id: string })[]).filter((s) => s.training_id === trainingId).sort((a, b) => a.set_number - b.set_number);
     if (current.length) return setSets(current.map((s) => ({ id: s.id, reps: s.reps, weight: Number(s.weight), done: true })));
     const t = plan.data?.items.find((i) => i.exercise_id === exerciseId);
-    // Deload week: half the planned sets (rounded up), keeping the last reps and weights as a start.
-    if (deload && t) return setSets(Array.from({ length: deloadSets(t.target_sets) }, (_, i) => ({ reps: last[i]?.reps ?? t.target_reps, weight: Number(last[i]?.weight ?? t.target_weight), done: false })));
+    // Deload week: the app reduces sets and weight itself, with or without a plan.
+    const draft = cycle.deloadFrom ? deloadDraft(t ? { sets: t.target_sets, reps: t.target_reps, weight: Number(t.target_weight) } : null, last, cycle.deloadFrom) : null;
+    if (draft) return setSets(draft.map((s) => ({ ...s, done: false })));
     if (last.length) return setSets(last.map((s) => ({ reps: s.reps, weight: Number(s.weight), done: false })));
     if (t) return setSets(Array.from({ length: t.target_sets }, () => ({ reps: t.target_reps, weight: Number(t.target_weight), done: false })));
     setSets([{ reps: 10, weight: 0, done: false }]);

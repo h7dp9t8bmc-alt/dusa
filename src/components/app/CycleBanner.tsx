@@ -2,13 +2,16 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarRange } from "lucide-react";
 import { usePreferences } from "@/components/app/PreferencesProvider";
-import { activeWeek, goalInfo } from "@/lib/cycles";
+import { activeWeek, goalInfo, weekStartDate } from "@/lib/cycles";
 import { keys, listCycles } from "@/lib/db";
 
 /** The running cycle and its current week, for screens that adapt to the phase. */
 export function useCycleWeek() {
   const cycles = useQuery({ queryKey: keys.cycles, queryFn: listCycles });
-  return { loading: cycles.isLoading, active: cycles.data ? activeWeek(cycles.data, new Date()) : null };
+  const active = cycles.data ? activeWeek(cycles.data, new Date()) : null;
+  /** First day of the running deload week; null outside a deload week. */
+  const deloadFrom = active?.week.deload ? weekStartDate(active.cycle.start_date, active.week.number) : null;
+  return { loading: cycles.isLoading, active, deloadFrom };
 }
 
 export function DeloadRules() {
@@ -41,6 +44,7 @@ export function CycleBanner() {
     {week.deload ? <div className="mt-3 border-t border-accent/30 pt-3">
       <p className="mb-1 text-sm font-bold uppercase text-accent">{t("Deload week")}</p>
       <DeloadRules />
+      <p className="mt-2 text-sm font-semibold">{t("The app applies this for you: fewer sets and 10 % less weight are already filled in.")}</p>
     </div> : null}
   </Link>;
 }

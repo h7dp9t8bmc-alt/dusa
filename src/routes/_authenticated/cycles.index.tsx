@@ -41,7 +41,7 @@ function Cycles() {
   });
   const today = new Date();
   return <Screen>
-    <AppHeader title={t("Training cycles")} back={{ to: "/home" }} />
+    <AppHeader title={t("Training cycles")} back={{ to: "/plans" }} />
     <p className="mb-4 text-sm text-muted-foreground">{t("A macrocycle is your long-term plan over 6 to 12 months. It is made of phases (mesocycles) of 4 to 8 weeks; every week is a microcycle.")}</p>
     <form onSubmit={(e) => {
       e.preventDefault();

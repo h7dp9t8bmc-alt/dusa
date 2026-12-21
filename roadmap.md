@@ -28,4 +28,5 @@
 
 # Training cycles
 - [x] Create macrocycles with phases (4–8 weeks, goal, deload every 4th or 5th week) and weekly overview.
-- [x] Show the current phase in training and halve planned sets in deload weeks.
+- [x] Show the current phase in training and apply the deload automatically (half the sets, 10 % less weight).
+- [x] Open cycles from Plan training instead of a home tile.

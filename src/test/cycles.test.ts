@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeWeek, currentWeek, cycleWeeks, deloadMinWeight, deloadSets, goalInfo, macroLength, phaseSchema, weekStartDate, type Phase } from "@/lib/cycles";
+import { deloadDraft, activeWeek, currentWeek, cycleWeeks, deloadMinWeight, deloadSets, goalInfo, macroLength, phaseSchema, weekStartDate, type Phase } from "@/lib/cycles";
 
 const hyper5: Phase = { goal: "hypertrophy", weeks: 5, deload_every: 5 };
 const max8: Phase = { goal: "max_strength", weeks: 8, deload_every: 4 };
@@ -41,6 +41,20 @@ describe("Training cycles", () => {
     expect(currentWeek("2026-01-05", [hyper5, max8], new Date(2026, 1, 9))).toMatchObject({ number: 6, deload: false, goal: "max_strength" });
     expect(currentWeek("2026-01-05", [hyper5, max8], new Date(2026, 3, 6))).toBeNull();
     expect(weekStartDate("2026-01-05", 6)).toEqual(new Date(2026, 1, 9));
+  });
+  it("applies the deload on its own: half the sets at 10 % less weight", () => {
+    const monday = new Date(2026, 1, 2);
+    const before = (reps: number, weight: number) => ({ reps, weight, completed_at: new Date(2026, 0, 28).toISOString() });
+    expect(deloadDraft({ sets: 3, reps: 10, weight: 50 }, [], monday)).toEqual([{ reps: 10, weight: 45 }, { reps: 10, weight: 45 }]);
+    expect(deloadDraft({ sets: 4, reps: 10, weight: 50 }, [before(8, 100), before(8, 100), before(7, 100), before(6, 100)], monday))
+      .toEqual([{ reps: 8, weight: 90 }, { reps: 8, weight: 90 }]);
+    expect(deloadDraft(null, [before(8, 60), before(8, 60), before(8, 60), before(8, 60), before(8, 60)], monday)).toHaveLength(3);
+    expect(deloadDraft(null, [], monday)).toBeNull();
+  });
+  it("does not reduce a second time within the same deload week", () => {
+    const monday = new Date(2026, 1, 2);
+    const thisWeek = { reps: 8, weight: 90, completed_at: new Date(2026, 1, 3, 18).toISOString() };
+    expect(deloadDraft({ sets: 4, reps: 10, weight: 100 }, [thisWeek, thisWeek], monday)).toEqual([{ reps: 8, weight: 90 }, { reps: 8, weight: 90 }]);
   });
   it("picks the running cycle that started last", () => {
     const cycles = [

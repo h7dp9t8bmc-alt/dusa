@@ -11,7 +11,7 @@ import { AppHeader, BottomBar, Screen } from "@/components/app/AppHeader";
 import { Button } from "@/components/ui/button";
 import { SetPicker } from "@/components/app/SetPicker";
 import { useCycleWeek } from "@/components/app/CycleBanner";
-import { deloadSets } from "@/lib/cycles";
+import { deloadDraft } from "@/lib/cycles";
 
 export const Route = createFileRoute("/_authenticated/train/$trainingId/superset/$groupId")({
   head: () => ({ meta: [
@@ -35,22 +35,22 @@ function SupersetPage() {
   const block = planBlocks(plan.data?.items ?? []).find((item) => item.kind === "superset" && item.group === groupId);
   if (training.isLoading || cycle.loading || (planId && plan.isLoading)) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">{t("Loading…")}</p></Screen>;
   if (training.error || plan.error || block?.kind !== "superset") return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p>{t("Superset not found in this training plan.")}</p></Screen>;
-  return <SupersetHistory key={`${trainingId}:${groupId}`} trainingId={trainingId} items={block.items} deload={cycle.active?.week.deload ?? false} />;
+  return <SupersetHistory key={`${trainingId}:${groupId}`} trainingId={trainingId} items={block.items} deloadFrom={cycle.deloadFrom} />;
 }
 
 type History = Awaited<ReturnType<typeof exerciseHistory>>;
 
-function SupersetHistory({ trainingId, items, deload }: { trainingId: string; items: [PlanExercise, PlanExercise]; deload: boolean }) {
+function SupersetHistory({ trainingId, items, deloadFrom }: { trainingId: string; items: [PlanExercise, PlanExercise]; deloadFrom: Date | null }) {
   const { t } = usePreferences();
   const histories = useQueries({ queries: items.map((item) => ({ queryKey: keys.exerciseHistory(item.exercise_id), queryFn: () => exerciseHistory(item.exercise_id) })) });
   const a = histories[0];
   const b = histories[1];
   if (a?.error || b?.error) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p>{t("Could not load exercise history. Please try again.")}</p></Screen>;
   if (!a?.data || !b?.data) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">{t("Loading sets…")}</p></Screen>;
-  return <SupersetLogger trainingId={trainingId} items={items} histories={[a.data, b.data]} deload={deload} />;
+  return <SupersetLogger trainingId={trainingId} items={items} histories={[a.data, b.data]} deloadFrom={deloadFrom} />;
 }
 
-function SupersetLogger({ trainingId, items, histories, deload }: { trainingId: string; items: [PlanExercise, PlanExercise]; histories: [History, History]; deload: boolean }) {
+function SupersetLogger({ trainingId, items, histories, deloadFrom }: { trainingId: string; items: [PlanExercise, PlanExercise]; histories: [History, History]; deloadFrom: Date | null }) {
   const { t } = usePreferences();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -59,12 +59,13 @@ function SupersetLogger({ trainingId, items, histories, deload }: { trainingId: 
     const current = histories[side].filter((row) => row.training_id === trainingId);
     const last = previous[side] ?? [];
     const target = items[side];
-    // Deload week: half the planned sets (rounded up) instead of the planned or last count.
-    const count = Math.max(deload ? deloadSets(target.target_sets) : Math.max(target.target_sets, last.length), ...current.map((row) => row.set_number));
+    // Deload week: the app reduces sets and weight itself instead of using the planned or last values.
+    const draft = deloadFrom ? deloadDraft({ sets: target.target_sets, reps: target.target_reps, weight: Number(target.target_weight) }, last, deloadFrom) : null;
+    const count = Math.max(draft ? draft.length : Math.max(target.target_sets, last.length), ...current.map((row) => row.set_number));
     return Array.from({ length: count }, (_, index) => {
       const saved = current.find((row) => row.set_number === index + 1);
       if (saved) return { id: saved.id, reps: saved.reps, weight: Number(saved.weight), done: true };
-      return { reps: last[index]?.reps ?? target.target_reps, weight: Number(last[index]?.weight ?? target.target_weight), done: false };
+      return { reps: draft?.[index]?.reps ?? last[index]?.reps ?? target.target_reps, weight: Number(draft?.[index]?.weight ?? last[index]?.weight ?? target.target_weight), done: false };
     });
   };
   const [sets, setSets] = useState<[WorkoutDraftSet[], WorkoutDraftSet[]]>(() => [initial(0), initial(1)]);

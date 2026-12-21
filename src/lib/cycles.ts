@@ -35,6 +35,27 @@ export function deloadMinWeight(weight: number): number {
   return Math.round(weight * 0.9 * 2) / 2;
 }
 
+type DraftSet = { reps: number; weight: number };
+
+/**
+ * Start values for an exercise in a deload week: half the sets (rounded up) at 10 % less weight,
+ * based on the last session, else on the plan. A last session from this same week was already a
+ * deload session and is repeated unchanged. Null when there is nothing to base it on.
+ */
+export function deloadDraft(
+  planned: { sets: number; reps: number; weight: number } | null,
+  last: (DraftSet & { completed_at: string })[],
+  weekStart: Date,
+): DraftSet[] | null {
+  if (!planned && last.length === 0) return null;
+  if (last.some((s) => new Date(s.completed_at) >= weekStart)) return last.map((s) => ({ reps: s.reps, weight: Number(s.weight) }));
+  const count = deloadSets(planned?.sets ?? last.length);
+  return Array.from({ length: count }, (_, i) => {
+    const base = last[i] ?? (planned ? { reps: planned.reps, weight: planned.weight } : last[last.length - 1]);
+    return { reps: base?.reps ?? 0, weight: deloadMinWeight(Number(base?.weight ?? 0)) };
+  });
+}
+
 export type CycleWeek = {
   /** 1-based week (microcycle) within the whole macrocycle. */
   number: number;
