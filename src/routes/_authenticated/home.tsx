@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, ClipboardList, HeartPulse, Play, RotateCcw } from "lucide-react";
+import { BarChart3, ClipboardList, HeartPulse, Play, RotateCcw, Timer } from "lucide-react";
 import { useState } from "react";
 import { AppMenu } from "@/components/app/AppMenu";
 import { LayoutEditor } from "@/components/app/LayoutEditor";
@@ -12,6 +12,7 @@ import { formatDateTime } from "@/lib/workout";
 import { Screen } from "@/components/app/AppHeader";
 import { OneRepMaxCalculator } from "@/components/app/OneRepMaxCalculator";
 import { HomeCalendar } from "@/components/app/HomeCalendar";
+import { HomeTimer } from "@/components/app/HomeTimer";
 
 export const Route = createFileRoute("/_authenticated/home")({
   validateSearch: (s: Record<string, unknown>): { customize?: boolean } => s["customize"] === true || s["customize"] === "true" ? { customize: true } : {},
@@ -32,6 +33,7 @@ function Home() {
   const { preferences, loading, t } = usePreferences();
   const { customize: fromMenu } = Route.useSearch();
   const [customize, setCustomize] = useState(false);
+  const [timerOpen, setTimerOpen] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const open = useQuery({ queryKey: keys.openTraining, queryFn: getOpenTraining });
@@ -45,7 +47,7 @@ function Home() {
     onError: (e) => toast.error(e.message),
   });
 
-  const renderWidget = (w: Widget) => (w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : w.id === "calendar" ? <HomeCalendar /> : <button
+  const renderWidget = (w: Widget) => (w.id === "timerBar" || w.id === "timer" ? <button onClick={() => setTimerOpen(true)} className={`flex w-full rounded-3xl bg-card text-left active:scale-[0.98] ${w.id === "timerBar" && w.size === "wide" ? "min-h-16 items-center gap-3 px-5 py-3" : "h-36 flex-col justify-between p-5"}`}><Timer className="h-7 w-7 shrink-0 text-primary" /><span className="font-display text-xl font-bold uppercase">{t(widgetNames[w.id])}</span></button> : w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : w.id === "calendar" ? <HomeCalendar /> : <button
             onClick={() => w.id === "start" ? start.mutate() : navigate({ to: w.id === "plans" ? "/plans" : w.id === "health" ? "/health" : "/stats" })}
             disabled={w.id === "start" && start.isPending}
             className={`flex w-full flex-col justify-between rounded-3xl p-5 text-left active:scale-[0.98] disabled:opacity-70 ${w.size === "large" ? "h-48" : w.size === "wide" ? "h-32" : "h-36"} ${w.id === "start" ? "bg-primary text-primary-foreground shadow-[var(--shadow-glow)]" : "bg-card"}`}>
@@ -84,6 +86,7 @@ function Home() {
           {renderWidget(w)}
         </div>)}
       </div>}
+      <HomeTimer open={timerOpen} onOpenChange={setTimerOpen} />
     </Screen>
   );
 }

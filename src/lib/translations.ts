@@ -1,4 +1,12 @@
 export const german: Record<string, string> = {
+  "Stopwatch/Timer": "Stoppuhr/Timer", "Interval timer": "Intervalltimer",
+  "Measure time or repeat work and rest phases for circuit training.": "Miss deine Zeit oder wiederhole Belastungs- und Pausenphasen für dein Zirkeltraining.",
+  "Work phase (seconds)": "Belastungsphase (Sekunden)", "Rest phase (seconds, 0 = none)": "Pausenphase (Sekunden, 0 = keine)", "Rounds": "Runden", "Round": "Runde",
+  "Work phase": "Belastungsphase", "Rest phase": "Pausenphase", "Circuit complete": "Zirkel abgeschlossen", "Time remaining": "Verbleibende Zeit", "Signals": "Signale",
+  "Work: 1–3600 seconds, rest: 0–3600 seconds, rounds: 1–100. Use whole numbers.": "Belastung: 1–3600 Sekunden, Pause: 0–3600 Sekunden, Runden: 1–100. Bitte ganze Zahlen verwenden.",
+  "Sound at each phase change": "Ton bei jedem Phasenwechsel", "Test signal": "Signal testen",
+  "Sound is unavailable. Check your device volume and try Test signal.": "Der Ton ist nicht verfügbar. Prüfe die Gerätelautstärke und tippe auf Signal testen.",
+  "Keep this home screen open for reliable signals. Closing this panel does not stop the timer. Leaving the home screen or reloading resets it; a locked phone or background browser may delay signals. Nothing is saved to your workout.": "Lass diese Startseite für zuverlässige Signale geöffnet. Das Schließen dieses Fensters stoppt den Timer nicht. Beim Verlassen der Startseite oder Neuladen wird er zurückgesetzt; bei gesperrtem Handy oder im Hintergrund können Signale verspätet sein. Es wird nichts im Training gespeichert.",
   "Ready-made plans": "Vorgefertigte Pläne", "Machines": "Geräte", "Cable": "Kabelzug", "Free weights": "Freigewichte", "Bodyweight": "Körpergewicht", "Mixed": "Gemischt",
   "No split (full body)": "Kein Split (Ganzkörper)", "2-day split": "2er-Split", "3-day split": "3er-Split", "Full body": "Ganzkörper", "Push": "Push", "Pull": "Pull", "Legs": "Beine",
   "Exercise type": "Übungsart", "Split": "Split", "Preview": "Vorschau", "Use template": "Vorlage übernehmen", "Creating…": "Wird angelegt…",

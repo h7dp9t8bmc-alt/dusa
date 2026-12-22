@@ -38,7 +38,7 @@ describe("Touch tile holding", () => {
     fireEvent.pointerMove(surface, { clientX: 100, clientY: 200 });
     fireEvent.pointerUp(surface);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Save" })));
-    expect(update.mock.calls[0]?.[0]).toEqual({ home_layout: [defaultLayout[0], defaultLayout[1], defaultLayout[5], defaultLayout[2], defaultLayout[3], defaultLayout[4]] });
+    expect(update.mock.calls[0]?.[0]).toEqual({ home_layout: [defaultLayout[0], defaultLayout[1], defaultLayout[5], defaultLayout[2], defaultLayout[3], defaultLayout[4], ...defaultLayout.slice(6)] });
   });
   it("a swipe before holding scrolls instead of reordering", async () => {
     const surface = open();

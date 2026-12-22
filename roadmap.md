@@ -94,3 +94,7 @@
 
 # Ready-made plan templates
 - [x] Third category under Plan training (130 tests passed; selecting, preview, taking over a 3-day split, editing and phone width checked, test plans removed): templates by goal, exercise type (incl. mixed) and split (none, 2, 3) that become editable plans.
+
+# Home stopwatch / interval timer
+- [x] Add a narrow bar below Health data and a small tile, with stopwatch and configurable work/rest intervals plus signals.
+- [x] Check timing, pause/resume, phase changes, actual audio oscillators and phone layout with a separate test account; 137 tests passed, no training data modified.
