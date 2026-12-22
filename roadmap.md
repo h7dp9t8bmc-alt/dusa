@@ -98,3 +98,8 @@
 # Home stopwatch / interval timer
 - [x] Add a narrow bar below Health data and a small tile, with stopwatch and configurable work/rest intervals plus signals.
 - [x] Check timing, pause/resume, phase changes, actual audio oscillators and phone layout with a separate test account; 137 tests passed, no training data modified.
+
+# Circuit training
+- [ ] Circuits as own plan and as block in a normal plan, with own work/rest time per exercise, rounds and round pause.
+- [ ] Circuit screen in training with interval clock, total timer, signals and reps/weight logging per round.
+- [ ] Keep circuits in plan export/import; tests and check in the running app.

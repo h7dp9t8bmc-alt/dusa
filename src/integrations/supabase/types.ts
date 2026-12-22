@@ -103,6 +103,42 @@ export type Database = {
         }
         Relationships: []
       }
+      plan_circuits: {
+        Row: {
+          created_at: string
+          id: string
+          plan_id: string
+          round_rest_seconds: number
+          rounds: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          plan_id: string
+          round_rest_seconds?: number
+          rounds?: number
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          plan_id?: string
+          round_rest_seconds?: number
+          rounds?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plan_circuits_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       plan_days: {
         Row: {
           created_at: string
@@ -138,43 +174,59 @@ export type Database = {
       }
       plan_exercises: {
         Row: {
+          circuit_id: string | null
           duration_minutes: number | null
           exercise_id: string
           id: string
           plan_id: string
           position: number
+          rest_seconds: number | null
           superset_group: string | null
           target_reps: number
           target_sets: number
           target_weight: number
           user_id: string
+          work_seconds: number | null
         }
         ComputedFields: never
         Insert: {
+          circuit_id?: string | null
           duration_minutes?: number | null
           exercise_id: string
           id?: string
           plan_id: string
           position?: number
+          rest_seconds?: number | null
           superset_group?: string | null
           target_reps?: number
           target_sets?: number
           target_weight?: number
           user_id?: string
+          work_seconds?: number | null
         }
         Update: {
+          circuit_id?: string | null
           duration_minutes?: number | null
           exercise_id?: string
           id?: string
           plan_id?: string
           position?: number
+          rest_seconds?: number | null
           superset_group?: string | null
           target_reps?: number
           target_sets?: number
           target_weight?: number
           user_id?: string
+          work_seconds?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "plan_exercises_circuit_fkey"
+            columns: ["circuit_id", "plan_id"]
+            isOneToOne: false
+            referencedRelation: "plan_circuits"
+            referencedColumns: ["id", "plan_id"]
+          },
           {
             foreignKeyName: "plan_exercises_exercise_id_fkey"
             columns: ["exercise_id"]
