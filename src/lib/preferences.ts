@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-export const widgetIds = ["start", "calendar", "plans", "stats", "calculator", "health", "timerBar", "timer"] as const;
+export const widgetIds = ["start", "calendar", "plans", "stats", "calculator", "health", "timerBar"] as const;
 export type WidgetId = typeof widgetIds[number];
-export const widgetNames: Record<WidgetId, string> = { start: "Start training", plans: "Plan training", stats: "Statistics", calculator: "1RM calculator", health: "Health data", calendar: "Calendar", timerBar: "Stopwatch/Timer", timer: "Stopwatch" };
+export const widgetNames: Record<WidgetId, string> = { start: "Start training", plans: "Plan training", stats: "Statistics", calculator: "1RM calculator", health: "Health data", calendar: "Calendar", timerBar: "Stopwatch/Timer" };
 export const accents = ["lime", "blue", "violet", "orange", "red", "pink", "teal", "yellow"] as const;
 export const preferencesSchema = z.object({
   language: z.enum(["en", "de"]).catch("en"),
@@ -15,9 +15,9 @@ export const defaultLayout: Widget[] = [
   { id: "start", size: "large", visible: true }, { id: "calendar", size: "wide", visible: true }, { id: "plans", size: "small", visible: true },
   { id: "stats", size: "small", visible: true }, { id: "calculator", size: "wide", visible: true },
   { id: "health", size: "wide", visible: true },
-  { id: "timerBar", size: "wide", visible: true }, { id: "timer", size: "small", visible: true },
+  { id: "timerBar", size: "wide", visible: true },
 ];
-const placeAfter: Partial<Record<WidgetId, WidgetId>> = { calendar: "start", timerBar: "health", timer: "timerBar" };
+const placeAfter: Partial<Record<WidgetId, WidgetId>> = { calendar: "start", timerBar: "health" };
 export function normalizePreferences(value: unknown): Preferences {
   // Drop tiles that no longer exist first, so a saved layout with a retired tile keeps the rest.
   const raw = (value ?? {}) as Record<string, unknown>;

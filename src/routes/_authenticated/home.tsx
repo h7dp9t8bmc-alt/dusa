@@ -47,7 +47,7 @@ function Home() {
     onError: (e) => toast.error(e.message),
   });
 
-  const renderWidget = (w: Widget) => (w.id === "timerBar" || w.id === "timer" ? <button onClick={() => setTimerOpen(true)} className={`flex w-full rounded-3xl bg-card text-left active:scale-[0.98] ${w.id === "timerBar" && w.size === "wide" ? "min-h-16 items-center gap-3 px-5 py-3" : "h-36 flex-col justify-between p-5"}`}><Timer className="h-7 w-7 shrink-0 text-primary" /><span className="font-display text-xl font-bold uppercase">{t(widgetNames[w.id])}</span></button> : w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : w.id === "calendar" ? <HomeCalendar /> : <button
+  const renderWidget = (w: Widget) => (w.id === "timerBar" ? <button onClick={() => setTimerOpen(true)} className={`flex w-full rounded-3xl bg-card text-left active:scale-[0.98] ${w.size === "wide" ? "min-h-16 items-center gap-3 px-5 py-3" : "h-36 flex-col justify-between p-5"}`}><Timer className="h-7 w-7 shrink-0 text-primary" /><span className="font-display text-xl font-bold uppercase">{t(widgetNames[w.id])}</span></button> : w.id === "calculator" ? <OneRepMaxCalculator size={w.size} /> : w.id === "calendar" ? <HomeCalendar /> : <button
             onClick={() => w.id === "start" ? start.mutate() : navigate({ to: w.id === "plans" ? "/plans" : w.id === "health" ? "/health" : "/stats" })}
             disabled={w.id === "start" && start.isPending}
             className={`flex w-full flex-col justify-between rounded-3xl p-5 text-left active:scale-[0.98] disabled:opacity-70 ${w.size === "large" ? "h-48" : w.size === "wide" ? "h-32" : "h-36"} ${w.id === "start" ? "bg-primary text-primary-foreground shadow-[var(--shadow-glow)]" : "bg-card"}`}>
