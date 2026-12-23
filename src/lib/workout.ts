@@ -177,13 +177,21 @@ export function formatDuration(startIso: string, endIso: string | null): string 
 /** A plan item on its own, or a superset pair of two items sharing a superset group. */
 export type PlanBlock<T> =
   | { kind: "single"; item: T }
-  | { kind: "superset"; group: string; items: [T, T] };
+  | { kind: "superset"; group: string; items: [T, T] }
+  | { kind: "circuit"; group: string; items: T[] };
 
 /** Groups ordered plan items into blocks; a group only counts as a superset with exactly two members. */
-export function planBlocks<T extends { superset_group: string | null }>(items: T[]): PlanBlock<T>[] {
+export function planBlocks<T extends { superset_group: string | null; circuit_id?: string | null }>(items: T[]): PlanBlock<T>[] {
   const out: PlanBlock<T>[] = [];
   const seen = new Set<string>();
   for (const item of items) {
+    if (item.circuit_id) {
+      const key = `circuit:${item.circuit_id}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ kind: "circuit", group: item.circuit_id, items: items.filter((x) => x.circuit_id === item.circuit_id) });
+      continue;
+    }
     const g = item.superset_group;
     if (g && seen.has(g)) continue;
     const members = g ? items.filter((x) => x.superset_group === g) : [];
@@ -196,7 +204,7 @@ export function planBlocks<T extends { superset_group: string | null }>(items: T
 }
 
 /** Move one visible plan block, keeping linked exercises together and positions contiguous. */
-export function movePlanBlock<T extends { position: number; superset_group: string | null }>(
+export function movePlanBlock<T extends { position: number; superset_group: string | null; circuit_id?: string | null }>(
   items: T[], index: number, direction: -1 | 1,
 ): T[] {
   const blocks = planBlocks(items);

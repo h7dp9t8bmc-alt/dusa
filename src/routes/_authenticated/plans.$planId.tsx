@@ -11,6 +11,7 @@ import { AppHeader, Screen } from "@/components/app/AppHeader";
 import { ExerciseCatalog } from "@/components/app/ExerciseCatalog";
 import { planColorNames, planColors, planColorValue, toPlanColor } from "@/lib/calendar";
 import { cardioEntry, exerciseLabel, matchingExercise, parseMinutes, type CardioExercise, type CatalogExercise } from "@/lib/exercise-catalog";
+import { CircuitEditor, CircuitStationFields } from "@/components/app/CircuitEditor";
 import { PlanExport } from "@/components/app/PlanTransfer";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
@@ -68,7 +69,7 @@ function PlanEdit() {
   }
   const used = new Set(plan.data?.items.map((i) => i.exercise_id));
   const blocks = planBlocks(plan.data?.items ?? []);
-  const available = (plan.data?.items ?? []).filter((item) => !item.superset_group && !item.duration_minutes);
+  const available = (plan.data?.items ?? []).filter((item) => !item.superset_group && !item.duration_minutes && !item.circuit_id);
   async function move(index: number, direction: -1 | 1) {
     if (!plan.data || savingOrder || savingSuperset) return;
     const items = movePlanBlock(plan.data.items, index, direction);
@@ -141,6 +142,7 @@ function PlanEdit() {
           </label>
         ))}
       </div>}
+      {i.circuit_id ? <CircuitStationFields item={i} planId={planId} /> : null}
     </div>
   );
   const num = "h-11 w-full rounded-lg bg-muted text-center font-display text-lg font-bold outline-hidden";
@@ -148,7 +150,7 @@ function PlanEdit() {
   return (
     <Screen>
       <AppHeader title={plan.data?.plan.name ?? t("Plan")} back={{ to: "/plans" }} right={<button aria-label={t("Delete plan")} onClick={del} className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-destructive"><Trash2 className="h-5 w-5" /></button>} />
-      {plan.data ? <div className="mb-4 flex"><PlanExport plan={plan.data.plan} items={plan.data.items} /></div> : null}
+      {plan.data ? <div className="mb-4 flex"><PlanExport plan={plan.data.plan} items={plan.data.items} circuits={plan.data.circuits} /></div> : null}
       {plan.data ? <div className="mb-5 rounded-2xl bg-card p-4">
         <p id="plan-color-label" className="mb-1 text-sm font-semibold">{t("Plan color")}</p>
         <p className="mb-3 text-sm text-muted-foreground">{t("This color marks the plan in the calendar.")}</p>
@@ -161,10 +163,11 @@ function PlanEdit() {
           })}
         </div>
       </div> : null}
+      {plan.data ? <CircuitEditor planId={planId} items={plan.data.items} circuits={plan.data.circuits} /> : null}
       <fieldset disabled={savingOrder} className="min-w-0">
       <ul aria-label={t("Plan exercises")} aria-busy={savingOrder} className="mb-6 flex flex-col gap-3">
         {blocks.map((b, index) => {
-          const name = b.kind === "single" ? b.item.exercises?.name ?? t("Exercise") : `${t("Superset")} ${b.items.map((item) => item.exercises?.name).join(` ${t("and")} `)}`;
+          const name = b.kind === "single" ? b.item.exercises?.name ?? t("Exercise") : `${t(b.kind === "circuit" ? "Circuit" : "Superset")} ${b.items.map((item) => item.exercises?.name).join(` ${t("and")} `)}`;
           return (
             <li key={b.kind === "single" ? b.item.id : b.group} className="flex flex-col gap-3">
               <div className="flex items-center justify-between gap-2">
@@ -174,7 +177,10 @@ function PlanEdit() {
                   <Button variant="secondary" size="icon" className="h-11 w-11" aria-label={`${t("Move down")}: ${name}`} title={t("Move down")} disabled={index === blocks.length - 1 || savingOrder || savingSuperset} onClick={() => move(index, 1)}><ArrowDown /></Button>
                 </div>
               </div>
-              {b.kind === "single" ? card(b.item) : (
+              {b.kind === "single" ? card(b.item) : b.kind === "circuit" ? <div className="rounded-3xl p-2 ring-2 ring-primary/60">
+                <p className="mb-3 px-2 font-bold text-primary">{t("Circuit")} {Math.max(1, (plan.data?.circuits.findIndex((c) => c.id === b.group) ?? 0) + 1)} · {plan.data?.circuits.find((c) => c.id === b.group)?.rounds} {t("Rounds")}</p>
+                <div className="space-y-2">{b.items.map((item, i) => card(item, String(i + 1)))}</div>
+              </div> : (
                 <div className="rounded-3xl p-2 ring-2 ring-primary/60">
                   <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-2">
                     <span className="font-display text-sm font-bold uppercase tracking-wider text-primary">{t("Superset")}</span>

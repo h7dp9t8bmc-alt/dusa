@@ -28,6 +28,7 @@ import { Route as AuthenticatedCyclesCycleIdRouteImport } from './routes/_authen
 import { Route as AuthenticatedPlansIndexRouteImport } from './routes/_authenticated/plans.index'
 import { Route as AuthenticatedPlansPlanIdRouteImport } from './routes/_authenticated/plans.$planId'
 import { Route as AuthenticatedTrainTrainingIdIndexRouteImport } from './routes/_authenticated/train.$trainingId.index'
+import { Route as AuthenticatedTrainTrainingIdCircuitCircuitIdRouteImport } from './routes/_authenticated/train.$trainingId.circuit.$circuitId'
 import { Route as AuthenticatedTrainTrainingIdExerciseExerciseIdRouteImport } from './routes/_authenticated/train.$trainingId.exercise.$exerciseId'
 import { Route as AuthenticatedTrainTrainingIdSupersetGroupIdRouteImport } from './routes/_authenticated/train.$trainingId.superset.$groupId'
 
@@ -129,6 +130,12 @@ const AuthenticatedTrainTrainingIdIndexRoute =
     path: '/train/$trainingId/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTrainTrainingIdCircuitCircuitIdRoute =
+  AuthenticatedTrainTrainingIdCircuitCircuitIdRouteImport.update({
+    id: '/train/$trainingId/circuit/$circuitId',
+    path: '/train/$trainingId/circuit/$circuitId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTrainTrainingIdExerciseExerciseIdRoute =
   AuthenticatedTrainTrainingIdExerciseExerciseIdRouteImport.update({
     id: '/train/$trainingId/exercise/$exerciseId',
@@ -161,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/cycles/': typeof AuthenticatedCyclesIndexRoute
   '/plans/': typeof AuthenticatedPlansIndexRoute
   '/train/$trainingId/': typeof AuthenticatedTrainTrainingIdIndexRoute
+  '/train/$trainingId/circuit/$circuitId': typeof AuthenticatedTrainTrainingIdCircuitCircuitIdRoute
   '/train/$trainingId/exercise/$exerciseId': typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
   '/train/$trainingId/superset/$groupId': typeof AuthenticatedTrainTrainingIdSupersetGroupIdRoute
 }
@@ -183,6 +191,7 @@ export interface FileRoutesByTo {
   '/cycles': typeof AuthenticatedCyclesIndexRoute
   '/plans': typeof AuthenticatedPlansIndexRoute
   '/train/$trainingId': typeof AuthenticatedTrainTrainingIdIndexRoute
+  '/train/$trainingId/circuit/$circuitId': typeof AuthenticatedTrainTrainingIdCircuitCircuitIdRoute
   '/train/$trainingId/exercise/$exerciseId': typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
   '/train/$trainingId/superset/$groupId': typeof AuthenticatedTrainTrainingIdSupersetGroupIdRoute
 }
@@ -207,6 +216,7 @@ export interface FileRoutesById {
   '/_authenticated/cycles/': typeof AuthenticatedCyclesIndexRoute
   '/_authenticated/plans/': typeof AuthenticatedPlansIndexRoute
   '/_authenticated/train/$trainingId/': typeof AuthenticatedTrainTrainingIdIndexRoute
+  '/_authenticated/train/$trainingId/circuit/$circuitId': typeof AuthenticatedTrainTrainingIdCircuitCircuitIdRoute
   '/_authenticated/train/$trainingId/exercise/$exerciseId': typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
   '/_authenticated/train/$trainingId/superset/$groupId': typeof AuthenticatedTrainTrainingIdSupersetGroupIdRoute
 }
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/cycles/'
     | '/plans/'
     | '/train/$trainingId/'
+    | '/train/$trainingId/circuit/$circuitId'
     | '/train/$trainingId/exercise/$exerciseId'
     | '/train/$trainingId/superset/$groupId'
   fileRoutesByTo: FileRoutesByTo
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/cycles'
     | '/plans'
     | '/train/$trainingId'
+    | '/train/$trainingId/circuit/$circuitId'
     | '/train/$trainingId/exercise/$exerciseId'
     | '/train/$trainingId/superset/$groupId'
   id:
@@ -276,6 +288,7 @@ export interface FileRouteTypes {
     | '/_authenticated/cycles/'
     | '/_authenticated/plans/'
     | '/_authenticated/train/$trainingId/'
+    | '/_authenticated/train/$trainingId/circuit/$circuitId'
     | '/_authenticated/train/$trainingId/exercise/$exerciseId'
     | '/_authenticated/train/$trainingId/superset/$groupId'
   fileRoutesById: FileRoutesById
@@ -425,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrainTrainingIdIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/train/$trainingId/circuit/$circuitId': {
+      id: '/_authenticated/train/$trainingId/circuit/$circuitId'
+      path: '/train/$trainingId/circuit/$circuitId'
+      fullPath: '/train/$trainingId/circuit/$circuitId'
+      preLoaderRoute: typeof AuthenticatedTrainTrainingIdCircuitCircuitIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/train/$trainingId/exercise/$exerciseId': {
       id: '/_authenticated/train/$trainingId/exercise/$exerciseId'
       path: '/train/$trainingId/exercise/$exerciseId'
@@ -455,6 +475,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCyclesIndexRoute: typeof AuthenticatedCyclesIndexRoute
   AuthenticatedPlansIndexRoute: typeof AuthenticatedPlansIndexRoute
   AuthenticatedTrainTrainingIdIndexRoute: typeof AuthenticatedTrainTrainingIdIndexRoute
+  AuthenticatedTrainTrainingIdCircuitCircuitIdRoute: typeof AuthenticatedTrainTrainingIdCircuitCircuitIdRoute
   AuthenticatedTrainTrainingIdExerciseExerciseIdRoute: typeof AuthenticatedTrainTrainingIdExerciseExerciseIdRoute
   AuthenticatedTrainTrainingIdSupersetGroupIdRoute: typeof AuthenticatedTrainTrainingIdSupersetGroupIdRoute
 }
@@ -473,6 +494,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPlansIndexRoute: AuthenticatedPlansIndexRoute,
   AuthenticatedTrainTrainingIdIndexRoute:
     AuthenticatedTrainTrainingIdIndexRoute,
+  AuthenticatedTrainTrainingIdCircuitCircuitIdRoute:
+    AuthenticatedTrainTrainingIdCircuitCircuitIdRoute,
   AuthenticatedTrainTrainingIdExerciseExerciseIdRoute:
     AuthenticatedTrainTrainingIdExerciseExerciseIdRoute,
   AuthenticatedTrainTrainingIdSupersetGroupIdRoute:

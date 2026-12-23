@@ -190,6 +190,11 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
                 const i = block.item;
                 return row(i.exercise_id, i.exercises?.name ?? "", i.duration_minutes ? `${i.duration_minutes} min` : `${targetSets(i.target_sets)} × ${i.target_reps} @ ${targetWeight(i.target_weight)} kg`);
               }
+              if (block.kind === "circuit") {
+                const circuit = plan.data?.circuits.find((c) => c.id === block.group);
+                const complete = block.items.every((item) => (sets.data ?? []).filter((set) => set.circuit_id === block.group && set.exercise_id === item.exercise_id).length >= (deload ? deloadSets(circuit?.rounds ?? 3) : circuit?.rounds ?? 3));
+                return <li key={block.group}><Button variant="ghost" onClick={() => navigate({ to: "/train/$trainingId/circuit/$circuitId", params: { trainingId, circuitId: block.group } })} className={`h-auto w-full justify-between gap-3 whitespace-normal rounded-2xl p-4 text-left ${complete ? "bg-primary/10 ring-1 ring-primary/40" : "bg-card"}`}><span className="min-w-0 flex-1"><span className="block text-lg font-bold text-primary">{t("Circuit")} {(plan.data?.circuits.findIndex((c) => c.id === block.group) ?? 0) + 1} · {deload ? deloadSets(circuit?.rounds ?? 3) : circuit?.rounds} {t("Rounds")}</span><span className="block break-words text-sm text-muted-foreground">{block.items.map((item) => exerciseLabel(item.exercises?.name ?? "", preferences.language)).join(" · ")}</span></span>{complete ? <Check /> : <ChevronRight />}</Button></li>;
+              }
               const counts = block.items.map((item) => doneCount.get(item.exercise_id) ?? 0);
               const complete = block.items.every((item, index) => (counts[index] ?? 0) >= targetSets(item.target_sets));
               return <li key={block.group}>

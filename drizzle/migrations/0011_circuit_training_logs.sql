@@ -1,0 +1,3 @@
+ALTER TABLE public.training_sets ADD COLUMN circuit_id uuid, ADD COLUMN circuit_seconds numeric CHECK (circuit_seconds IS NULL OR circuit_seconds BETWEEN 0 AND 3600);
+CREATE UNIQUE INDEX training_sets_circuit_round_idx ON public.training_sets (training_id, circuit_id, exercise_id, set_number) WHERE circuit_id IS NOT NULL;
+CREATE POLICY "circuit log ownership" ON public.training_sets AS RESTRICTIVE FOR ALL TO authenticated USING (true) WITH CHECK (circuit_id IS NULL OR circuit_id IN (SELECT id FROM public.plan_circuits WHERE user_id = (SELECT auth.uid())));

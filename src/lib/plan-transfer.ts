@@ -1,10 +1,12 @@
 import { z } from "zod";
-import type { Plan, PlanExercise } from "@/lib/db";
+import type { Plan, PlanExercise, PlanCircuit } from "@/lib/db";
+import { circuitSchema, stationSchema } from "@/lib/circuits";
 import { durationSchema } from "@/lib/exercise-catalog";
 
 export const planDocumentSchema = z.object({
   version: z.literal(1),
   name: z.string().trim().min(1).max(200),
+  circuits: z.array(circuitSchema).max(20).optional(),
   exercises: z.array(z.object({
     name: z.string().trim().min(1).max(200),
     sets: z.number().int().min(1).max(100),
@@ -12,13 +14,16 @@ export const planDocumentSchema = z.object({
     weight: z.number().min(0).max(100000),
     superset: z.number().int().min(0).max(100).optional(),
     duration_minutes: durationSchema.optional(),
-  }).refine((item) => item.duration_minutes === undefined || item.superset === undefined, "Cardio cannot be a superset")).max(100),
+    circuit: z.number().int().min(0).max(19).optional(),
+    work_seconds: stationSchema.shape.work_seconds.optional(),
+    rest_seconds: stationSchema.shape.rest_seconds.optional(),
+  }).refine((item) => (item.duration_minutes === undefined || item.superset === undefined) && (item.circuit === undefined || (item.superset === undefined && item.work_seconds !== undefined && item.rest_seconds !== undefined)), "Invalid station")).max(100),
 });
 
 export type PlanDocument = z.infer<typeof planDocumentSchema>;
 export const MAX_IMPORT_BYTES = 100000;
 
-export function planDocument(plan: Plan, items: PlanExercise[]): PlanDocument {
+export function planDocument(plan: Plan, items: PlanExercise[], circuits: PlanCircuit[] = []): PlanDocument {
   const groups = new Map<string, number>();
   for (const item of items) {
     const g = item.superset_group;
@@ -27,6 +32,7 @@ export function planDocument(plan: Plan, items: PlanExercise[]): PlanDocument {
   return planDocumentSchema.parse({
     version: 1,
     name: plan.name,
+    ...(circuits.length ? { circuits: circuits.map((circuit) => ({ rounds: circuit.rounds, round_rest_seconds: circuit.round_rest_seconds })) } : {}),
     exercises: items.map((item) => {
       const superset = item.superset_group ? groups.get(item.superset_group) : undefined;
       return {
@@ -35,6 +41,7 @@ export function planDocument(plan: Plan, items: PlanExercise[]): PlanDocument {
         reps: item.target_reps,
         weight: item.target_weight,
         ...(item.duration_minutes ? { duration_minutes: Number(item.duration_minutes) } : {}),
+        ...(item.circuit_id ? { circuit: circuits.findIndex((c) => c.id === item.circuit_id), work_seconds: item.work_seconds, rest_seconds: item.rest_seconds } : {}),
         ...(superset === undefined ? {} : { superset }),
       };
     }),

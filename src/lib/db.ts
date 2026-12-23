@@ -4,6 +4,7 @@ import type { PlanColor } from "@/lib/calendar";
 
 export type Exercise = { id: string; name: string };
 export type Plan = { id: string; name: string; created_at: string; color: string };
+export type PlanCircuit = { id: string; plan_id: string; rounds: number; round_rest_seconds: number };
 export type PlanExercise = {
   id: string;
   plan_id: string;
@@ -13,6 +14,9 @@ export type PlanExercise = {
   target_reps: number;
   target_weight: number;
   superset_group: string | null;
+  circuit_id?: string | null;
+  work_seconds?: number | null;
+  rest_seconds?: number | null;
   duration_minutes?: number | null;
   exercises: { name: string } | null;
 };
@@ -56,16 +60,17 @@ export async function listPlans(): Promise<Plan[]> {
   );
 }
 
-export async function getPlan(id: string): Promise<{ plan: Plan; items: PlanExercise[] }> {
+export async function getPlan(id: string): Promise<{ plan: Plan; items: PlanExercise[]; circuits: PlanCircuit[] }> {
   const plan = check(await supabase.from("plans").select("id,name,created_at,color").eq("id", id).single()) as Plan;
   const items = check(
     await supabase
       .from("plan_exercises")
-      .select("id,plan_id,exercise_id,position,target_sets,target_reps,target_weight,superset_group,duration_minutes,exercises(name)")
+      .select("id,plan_id,exercise_id,position,target_sets,target_reps,target_weight,superset_group,duration_minutes,circuit_id,work_seconds,rest_seconds,exercises(name)")
       .eq("plan_id", id)
       .order("position"),
   ) as PlanExercise[];
-  return { plan, items };
+  const circuits = check(await supabase.from("plan_circuits").select("id,plan_id,rounds,round_rest_seconds").eq("plan_id", id).order("created_at").order("id"));
+  return { plan, items, circuits };
 }
 
 export async function createPlan(name: string, color: PlanColor = "lime"): Promise<Plan> {
@@ -100,7 +105,7 @@ export async function listTrainingSets(trainingId: string) {
   return check(
     await supabase
       .from("training_sets")
-      .select("id,training_id,exercise_id,set_number,reps,weight,completed_at,duration_minutes")
+      .select("id,training_id,exercise_id,set_number,reps,weight,completed_at,duration_minutes,circuit_id,circuit_seconds")
       .eq("training_id", trainingId)
       .order("set_number"),
   );

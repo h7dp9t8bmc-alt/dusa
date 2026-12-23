@@ -298,6 +298,8 @@ export type Database = {
           avg_heart_rate: number | null
           avg_watts: number | null
           cardio_zone: string | null
+          circuit_id: string | null
+          circuit_seconds: number | null
           completed_at: string
           distance_km: number | null
           duration_minutes: number | null
@@ -314,6 +316,8 @@ export type Database = {
           avg_heart_rate?: number | null
           avg_watts?: number | null
           cardio_zone?: string | null
+          circuit_id?: string | null
+          circuit_seconds?: number | null
           completed_at?: string
           distance_km?: number | null
           duration_minutes?: number | null
@@ -329,6 +333,8 @@ export type Database = {
           avg_heart_rate?: number | null
           avg_watts?: number | null
           cardio_zone?: string | null
+          circuit_id?: string | null
+          circuit_seconds?: number | null
           completed_at?: string
           distance_km?: number | null
           duration_minutes?: number | null

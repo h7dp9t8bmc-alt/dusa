@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { importPlan } from "@/lib/plan-import";
-import { keys, type Plan, type PlanExercise } from "@/lib/db";
+import { keys, type Plan, type PlanExercise, type PlanCircuit } from "@/lib/db";
 import { downloadPlan, MAX_IMPORT_BYTES, parsePlan, planDocument, serializePlan, sharePlanUrl, type PlanDocument } from "@/lib/plan-transfer";
 
 export function PlanPreview({ document }: { document: PlanDocument }) {
@@ -15,16 +15,17 @@ export function PlanPreview({ document }: { document: PlanDocument }) {
   return <section className="min-w-0">
     <h2 className="break-words text-2xl font-bold">{document.name}</h2>
     <p className="mb-3 text-sm text-muted-foreground">{document.exercises.length} {t("exercises")}</p>
+    {document.circuits?.map((c, i) => <p key={i} className="mb-2 text-sm text-primary">{t("Circuit")} {i + 1} · {c.rounds} {t("Rounds")} · {t("Round rest (seconds)")}: {c.round_rest_seconds}</p>)}
     <ol className="divide-y divide-border">
       {document.exercises.map((exercise, index) => <li key={index} className="flex min-w-0 items-center justify-between gap-3 py-3">
-        <span className="min-w-0 break-words font-semibold">{index + 1}. {exercise.name}</span>
+        <span className="min-w-0 break-words font-semibold">{index + 1}. {exercise.name}{exercise.circuit !== undefined ? <span className="block text-xs text-primary">{t("Circuit")} {exercise.circuit + 1} · {exercise.work_seconds} s / {exercise.rest_seconds} s</span> : null}</span>
         <span className="shrink-0 text-right text-sm text-muted-foreground">{exercise.duration_minutes ? `${exercise.duration_minutes} min` : <>{exercise.sets} × {exercise.reps}<br />{exercise.weight} kg</>}</span>
       </li>)}
     </ol>
   </section>;
 }
 
-export function PlanExport({ plan, items }: { plan: Plan; items: PlanExercise[] }) {
+export function PlanExport({ plan, items, circuits = [] }: { plan: Plan; items: PlanExercise[]; circuits?: PlanCircuit[] }) {
   const { t } = usePreferences();
   const [open, setOpen] = useState(false);
   const [json, setJson] = useState("");
@@ -34,7 +35,7 @@ export function PlanExport({ plan, items }: { plan: Plan; items: PlanExercise[] 
   function prepare(value: boolean) {
     if (!value) { setOpen(false); return; }
     try {
-      const document = planDocument(plan, items);
+      const document = planDocument(plan, items, circuits);
       setJson(serializePlan(document));
       // Not published yet: links use the current address. Point editor previews at the published address once there is one.
       const origin = window.location.origin;
