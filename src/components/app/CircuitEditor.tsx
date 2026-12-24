@@ -44,7 +44,7 @@ export function CircuitEditor({ planId, items, circuits }: { planId: string; ite
                 <input type="number" inputMode="numeric" key={circuit[field]} min={field === "rounds" ? 1 : 0} max={field === "rounds" ? 50 : 3600} defaultValue={circuit[field]} className="mt-1 h-11 w-full rounded-lg bg-secondary px-3" onBlur={(event) => {
                   const value = Number(event.target.value);
                   if (!event.target.value.trim() || !circuitSchema.safeParse({ ...circuit, [field]: value }).success) { event.target.value = String(circuit[field]); toast.error(t("Use whole numbers within the allowed range.")); return; }
-                  if (value !== circuit[field]) void run(() => supabase.from("plan_circuits").update({ [field]: value }).eq("id", circuit.id).eq("plan_id", planId));
+                  if (value !== circuit[field]) void run(() => supabase.from("plan_circuits").update(field === "rounds" ? { rounds: value } : { round_rest_seconds: value }).eq("id", circuit.id).eq("plan_id", planId));
                 }} />
               </label>)}
             </div>
@@ -74,7 +74,7 @@ export function CircuitStationFields({ item, planId }: { item: PlanExercise; pla
         if (!event.target.value.trim() || !stationSchema.safeParse({ work_seconds: item.work_seconds, rest_seconds: item.rest_seconds, [field]: value }).success) { event.target.value = String(original); toast.error(t("Use whole numbers within the allowed range.")); return; }
         if (original === value) return;
         setBusy(true);
-        try { const { error } = await supabase.from("plan_exercises").update({ [field]: value }).eq("id", item.id).eq("plan_id", planId); if (error) throw new Error(error.message); await qc.invalidateQueries({ queryKey: keys.plan(planId) }); }
+        try { const { error } = await supabase.from("plan_exercises").update(field === "work_seconds" ? { work_seconds: value } : { rest_seconds: value }).eq("id", item.id).eq("plan_id", planId); if (error) throw new Error(error.message); await qc.invalidateQueries({ queryKey: keys.plan(planId) }); }
         catch { toast.error(t("Could not save circuit. Please try again.")); }
         finally { setBusy(false); }
       }} />

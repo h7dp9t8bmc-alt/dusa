@@ -40,12 +40,12 @@ function ExercisePage() {
   const name = exercises.data?.find((e) => e.id === exerciseId)?.name ?? t("Exercise");
   const planned = plan.data?.items.find((item) => item.exercise_id === exerciseId);
   const timed = !!cardioEntry(name) || !!planned?.duration_minutes;
-  const rows = (history.data ?? []) as SetRow[] & { id: string }[];
+  const rows = (history.data ?? []).filter((row) => !row.circuit_id);
   const last = lastEntry(rows, trainingId);
 
   useEffect(() => {
     if (timed || sets || !history.data || training.isLoading || cycle.loading || (planId && plan.isLoading)) return;
-    const current = (history.data as (SetRow & { id: string })[]).filter((s) => s.training_id === trainingId).sort((a, b) => a.set_number - b.set_number);
+    const current = history.data.filter((s) => !s.circuit_id && s.training_id === trainingId).sort((a, b) => a.set_number - b.set_number);
     if (current.length) return setSets(current.map((s) => ({ id: s.id, reps: s.reps, weight: Number(s.weight), done: true })));
     const t = plan.data?.items.find((i) => i.exercise_id === exerciseId);
     // Deload week: the app reduces sets and weight itself, with or without a plan.
@@ -77,7 +77,7 @@ function ExercisePage() {
 
   if (timed) {
     if (!history.data || training.isLoading || (planId && plan.isLoading)) return <Screen><p>{t("Loading…")}</p></Screen>;
-    return <TimedExercise key={`${trainingId}-${exerciseId}`} trainingId={trainingId} exerciseId={exerciseId} name={exerciseLabel(name, preferences.language)} catalogName={name} plannedMinutes={Number(planned?.duration_minutes ?? 5)} history={history.data} />;
+    return <TimedExercise key={`${trainingId}-${exerciseId}`} trainingId={trainingId} exerciseId={exerciseId} name={exerciseLabel(name, preferences.language)} catalogName={name} plannedMinutes={Number(planned?.duration_minutes ?? 5)} history={history.data.filter((row) => !row.circuit_id)} />;
   }
 
   return (

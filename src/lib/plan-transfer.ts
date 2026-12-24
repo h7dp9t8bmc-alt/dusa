@@ -18,7 +18,7 @@ export const planDocumentSchema = z.object({
     work_seconds: stationSchema.shape.work_seconds.optional(),
     rest_seconds: stationSchema.shape.rest_seconds.optional(),
   }).refine((item) => (item.duration_minutes === undefined || item.superset === undefined) && (item.circuit === undefined || (item.superset === undefined && item.work_seconds !== undefined && item.rest_seconds !== undefined)), "Invalid station")).max(100),
-});
+}).refine((doc) => doc.exercises.every((ex) => ex.circuit === undefined || !!doc.circuits?.[ex.circuit]), "Missing circuit settings");
 
 export type PlanDocument = z.infer<typeof planDocumentSchema>;
 export const MAX_IMPORT_BYTES = 100000;

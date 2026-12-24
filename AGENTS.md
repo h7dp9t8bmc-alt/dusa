@@ -61,3 +61,7 @@ use the editor.
 
 ## Plan templates
 - Build ready-made plans in the pure plan-templates helper from catalog exercise names and create them through the existing plan import; templates then are ordinary plans and need no table of their own.
+
+## Circuit training
+- Store circuits under plans and per-station work/rest seconds separately from cardio minutes; group them through planBlocks so reordering, training and transfer keep stations together.
+- Keep the circuit schedule and measured station time in the pure circuits helper; log each station under its circuit and round in training_sets, retaining strength reps/weight and isolating current circuit logs from ordinary set editing.

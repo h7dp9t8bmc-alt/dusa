@@ -118,7 +118,7 @@ function ExerciseSelect({ trainingId, planId, startedAt }: { trainingId: string;
 
   const doneCount = useMemo(() => {
     const m = new Map<string, number>();
-    for (const s of sets.data ?? []) m.set(s.exercise_id, (m.get(s.exercise_id) ?? 0) + 1);
+    for (const s of (sets.data ?? []).filter((set) => !set.circuit_id)) m.set(s.exercise_id, (m.get(s.exercise_id) ?? 0) + 1);
     return m;
   }, [sets.data]);
 

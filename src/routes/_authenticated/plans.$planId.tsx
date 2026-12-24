@@ -129,14 +129,14 @@ function PlanEdit() {
         </span>
         <button aria-label={t("Remove")} onClick={() => remove(i)} className="text-muted-foreground"><Trash2 className="h-5 w-5" /></button>
       </div>
-      {i.duration_minutes ? <label className="block text-xs uppercase text-muted-foreground">{t("Duration (minutes)")}
+      {i.duration_minutes && !i.circuit_id ? <label className="block text-xs uppercase text-muted-foreground">{t("Duration (minutes)")}
         <input key={i.duration_minutes} inputMode="decimal" defaultValue={String(i.duration_minutes)} onBlur={(e) => {
           const minutes = parseMinutes(e.target.value);
           if (minutes === null) { toast.error(t("Enter a duration greater than 0 and up to 600 minutes.")); e.target.value = String(i.duration_minutes); return; }
           void run(supabase.from("plan_exercises").update({ duration_minutes: minutes }).eq("id", i.id));
         }} className={num} />
-      </label> : <div className="grid grid-cols-3 gap-2 text-center text-xs uppercase text-muted-foreground">
-        {(["target_sets", "target_reps", "target_weight"] as const).map((f) => (
+      </label> : i.duration_minutes ? null : <div className={`grid ${i.circuit_id ? "grid-cols-2" : "grid-cols-3"} gap-2 text-center text-xs uppercase text-muted-foreground`}>
+        {(["target_sets", "target_reps", "target_weight"] as const).filter((field) => !i.circuit_id || field !== "target_sets").map((f) => (
           <label key={f}>{f === "target_sets" ? t("Sets") : f === "target_reps" ? t("Reps") : t("Kg")}
             <input inputMode="decimal" defaultValue={String(i[f])} onBlur={(e) => { const n = Number(e.target.value.replace(",", ".")); if (!Number.isNaN(n)) run(supabase.from("plan_exercises").update(f === "target_sets" ? { target_sets: n } : f === "target_reps" ? { target_reps: n } : { target_weight: n }).eq("id", i.id)); }} className={num} />
           </label>

@@ -47,7 +47,7 @@ function SupersetHistory({ trainingId, items, deloadFrom }: { trainingId: string
   const b = histories[1];
   if (a?.error || b?.error) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p>{t("Could not load exercise history. Please try again.")}</p></Screen>;
   if (!a?.data || !b?.data) return <Screen><AppHeader title={t("Superset")} back={{ to: "/train/$trainingId", params: { trainingId } }} /><p className="text-muted-foreground">{t("Loading sets…")}</p></Screen>;
-  return <SupersetLogger trainingId={trainingId} items={items} histories={[a.data, b.data]} deloadFrom={deloadFrom} />;
+  return <SupersetLogger trainingId={trainingId} items={items} histories={[a.data.filter((row) => !row.circuit_id), b.data.filter((row) => !row.circuit_id)]} deloadFrom={deloadFrom} />;
 }
 
 function SupersetLogger({ trainingId, items, histories, deloadFrom }: { trainingId: string; items: [PlanExercise, PlanExercise]; histories: [History, History]; deloadFrom: Date | null }) {
