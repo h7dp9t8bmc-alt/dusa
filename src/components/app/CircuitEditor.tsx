@@ -14,13 +14,14 @@ export function CircuitEditor({ planId, items, circuits }: { planId: string; ite
   const { t, preferences } = usePreferences();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false);
+  const [membership, setMembership] = useState<Record<string, string | null>>({});
   const refresh = () => qc.invalidateQueries({ queryKey: keys.plan(planId) });
   async function run(action: () => PromiseLike<{ error: { message: string } | null }>) {
     if (busy) return;
     setBusy(true);
     try { const { error } = await action(); if (error) throw new Error(error.message); await refresh(); }
     catch { toast.error(t("Could not save circuit. Please try again.")); }
-    finally { setBusy(false); }
+    finally { setBusy(false); setMembership({}); }
   }
   async function add() {
     await run(() => supabase.from("plan_circuits").insert({ plan_id: planId }));
@@ -50,7 +51,7 @@ export function CircuitEditor({ planId, items, circuits }: { planId: string; ite
             </div>
             <p className="text-xs text-muted-foreground">{t("Rounds: 1–50. Times: work 5–3600 s, pauses 0–3600 s. Round rest replaces the pause after the last station; no pause after the final round.")}</p>
             {items.filter((item) => !item.superset_group && (!item.circuit_id || item.circuit_id === circuit.id)).map((item) => <label key={item.id} className="flex min-h-12 items-center gap-3 rounded-xl bg-secondary p-3">
-              <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" checked={item.circuit_id === circuit.id} onChange={(event) => run(() => supabase.from("plan_exercises").update({ circuit_id: event.target.checked ? circuit.id : null, work_seconds: item.work_seconds ?? 45, rest_seconds: item.rest_seconds ?? 15 }).eq("id", item.id).eq("plan_id", planId))} />
+              <input type="checkbox" className="h-5 w-5 shrink-0 accent-primary" checked={(Object.hasOwn(membership, item.id) ? membership[item.id] : item.circuit_id) === circuit.id} onChange={(event) => { const circuitId = event.target.checked ? circuit.id : null; setMembership((current) => ({ ...current, [item.id]: circuitId })); void run(() => supabase.from("plan_exercises").update({ circuit_id: circuitId, work_seconds: item.work_seconds ?? 45, rest_seconds: item.rest_seconds ?? 15 }).eq("id", item.id).eq("plan_id", planId)); }} />
               <span className="min-w-0 break-words">{exerciseLabel(item.exercises?.name ?? "", preferences.language)}</span>
             </label>)}
             {!items.some((item) => !item.superset_group && (!item.circuit_id || item.circuit_id === circuit.id)) ? <p className="text-sm text-muted-foreground">{t("Add exercises to the plan first, then select them here.")}</p> : null}

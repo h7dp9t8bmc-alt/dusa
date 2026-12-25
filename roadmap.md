@@ -100,6 +100,6 @@
 - [x] Check timing, pause/resume, phase changes, actual audio oscillators and phone layout with a separate test account; 137 tests passed, no training data modified.
 
 # Circuit training
-- [ ] Circuits as own plan and as block in a normal plan, with own work/rest time per exercise, rounds and round pause.
-- [ ] Circuit screen in training with interval clock, total timer, signals and reps/weight logging per round.
-- [ ] Keep circuits in plan export/import; tests and check in the running app.
+- [x] Circuits as own plan and as block in a normal plan, with own work/rest time per exercise, rounds and round pause.
+- [x] Circuit screen in training with interval clock, total timer, signals and reps/weight logging per round.
+- [x] Keep circuits in plan export/import; 149 tests passed and full browser flow checked with a separate test account: phases/audio, pause/resume, measured seconds, reps/weight, reload/undo, statistics, German labels and phone layout. All test-created plans, trainings and exercises removed.
