@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { usePreferences } from "./PreferencesProvider";
 import { intervalPosition, timerClock, validIntervals } from "@/lib/interval-timer";
+import { NumberInput } from "./NumberInput";
 
 export function HomeTimer({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = usePreferences();
@@ -79,7 +80,7 @@ export function HomeTimer({ open, onOpenChange }: { open: boolean; onOpenChange:
       {mode === "interval" ? <fieldset disabled={locked} className="space-y-3 disabled:opacity-70">
         <div className="flex flex-wrap gap-2">{[30, 60, 120].map((seconds) => <Button key={seconds} variant="secondary" size="sm" onClick={() => setWork(String(seconds))}>{seconds === 30 ? "30 s" : `${seconds / 60} min`}</Button>)}</div>
         <div className="grid grid-cols-2 gap-3">
-          {[["Work phase (seconds)", work, setWork, 1, 3600], ["Rest phase (seconds, 0 = none)", rest, setRest, 0, 3600], ["Rounds", rounds, setRounds, 1, 100]].map(([label, value, setter, min, max]) => <label key={String(label)} className="text-sm font-medium">{t(String(label))}<input type="number" inputMode="numeric" min={Number(min)} max={Number(max)} value={String(value)} onChange={(e) => (setter as (v: string) => void)(e.target.value)} className="mt-1 h-11 w-full rounded-xl border border-border bg-secondary px-3" /></label>)}
+          {[["Work phase (seconds)", work, setWork, 1, 3600], ["Rest phase (seconds, 0 = none)", rest, setRest, 0, 3600], ["Rounds", rounds, setRounds, 1, 100]].map(([label, value, setter, min, max]) => <div key={String(label)} className="text-sm font-medium">{t(String(label))}<NumberInput label={t(String(label))} min={Number(min)} max={Number(max)} value={String(value)} disabled={locked} onChange={setter as (v: string) => void} /></div>)}
         </div>
         {!valid ? <p role="alert" className="text-sm text-destructive">{t("Work: 1–3600 seconds, rest: 0–3600 seconds, rounds: 1–100. Use whole numbers.")}</p> : null}
       </fieldset> : null}

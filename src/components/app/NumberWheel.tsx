@@ -1,5 +1,6 @@
 import { usePreferences } from "./PreferencesProvider";
 import { useEffect, useRef, useState } from "react";
+import { Minus, Plus } from "lucide-react";
 
 const ROW_HEIGHT = 44;
 
@@ -45,7 +46,7 @@ export function NumberWheel({ label, values, initialValue, onChange, autoFocus =
           aria-valuemin={values[0]}
           aria-valuemax={values.at(-1)}
           aria-valuenow={current}
-          aria-valuetext={label === t("Weight kg") ? `${current} kg` : `${current} ${t("reps")}`}
+          aria-valuetext={`${current} ${label}`}
           className="number-wheel"
           data-vaul-no-drag
           onScroll={(event) => {
@@ -70,6 +71,11 @@ export function NumberWheel({ label, values, initialValue, onChange, autoFocus =
             </div>
           ))}
         </div>
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <button type="button" aria-label={`${t("Decrease")}: ${label}`} disabled={index === 0} onClick={() => select(index - 1)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary disabled:opacity-30"><Minus className="h-5 w-5" /></button>
+        <span className="font-display text-xl font-bold tabular-nums" aria-hidden="true">{current}</span>
+        <button type="button" aria-label={`${t("Increase")}: ${label}`} disabled={index === values.length - 1} onClick={() => select(index + 1)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary disabled:opacity-30"><Plus className="h-5 w-5" /></button>
       </div>
     </div>
   );
