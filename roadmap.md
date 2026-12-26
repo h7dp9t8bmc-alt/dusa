@@ -1,5 +1,9 @@
 # Current work
 
+# Numeric controls
+- [x] Keep typing and add plus/minus and staged number wheels to plan, circuit and interval settings, plus existing set wheels.
+- [x] Verify typing, stepping, wheel confirmation/cancellation and phone layout: 152 tests pass; real touch wheel in timer and saving/reloading circuit rounds checked with a separate test account, test plan removed.
+
 # Warm-up / Cool-down
 - [x] Add cardio equipment and minutes under a new row in Add exercise; persist and edit durations in the plan.
 - [x] Show and log minutes in training without strength/deload rules; preserve minutes in plan transfer.

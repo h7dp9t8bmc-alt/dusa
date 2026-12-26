@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NumberInput } from "./NumberInput";
 import { useQueryClient } from "@tanstack/react-query";
 import { Timer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -41,13 +42,13 @@ export function CircuitEditor({ planId, items, circuits }: { planId: string; ite
           {circuits.map((circuit, index) => <section key={circuit.id} className="min-w-0 space-y-3 rounded-2xl border border-border p-3" aria-label={`${t("Circuit")} ${index + 1}`}>
             <div className="flex items-center justify-between gap-2"><h3 className="font-bold">{t("Circuit")} {index + 1}</h3><Button size="icon" variant="ghost" aria-label={`${t("Remove circuit")} ${index + 1}`} onClick={() => run(() => supabase.from("plan_circuits").delete().eq("id", circuit.id).eq("plan_id", planId))}><Trash2 /></Button></div>
             <div className="grid grid-cols-2 gap-2">
-              {(["rounds", "round_rest_seconds"] as const).map((field) => <label key={field} className="text-sm">{t(field === "rounds" ? "Rounds" : "Round rest (seconds)")}
-                <input type="number" inputMode="numeric" key={circuit[field]} min={field === "rounds" ? 1 : 0} max={field === "rounds" ? 50 : 3600} defaultValue={circuit[field]} className="mt-1 h-11 w-full rounded-lg bg-secondary px-3" onBlur={(event) => {
-                  const value = Number(event.target.value);
-                  if (!event.target.value.trim() || !circuitSchema.safeParse({ ...circuit, [field]: value }).success) { event.target.value = String(circuit[field]); toast.error(t("Use whole numbers within the allowed range.")); return; }
+              {(["rounds", "round_rest_seconds"] as const).map((field) => <div key={field} className="text-sm">{t(field === "rounds" ? "Rounds" : "Round rest (seconds)")}
+                <NumberInput label={t(field === "rounds" ? "Rounds" : "Round rest (seconds)")} value={circuit[field]} disabled={busy} min={field === "rounds" ? 1 : 0} max={field === "rounds" ? 50 : 3600} onCommit={(text) => {
+                  const value = Number(text);
+                  if (!text.trim() || !circuitSchema.safeParse({ ...circuit, [field]: value }).success) { toast.error(t("Use whole numbers within the allowed range.")); return; }
                   if (value !== circuit[field]) void run(() => supabase.from("plan_circuits").update(field === "rounds" ? { rounds: value } : { round_rest_seconds: value }).eq("id", circuit.id).eq("plan_id", planId));
                 }} />
-              </label>)}
+              </div>)}
             </div>
             <p className="text-xs text-muted-foreground">{t("Rounds: 1–50. Times: work 5–3600 s, pauses 0–3600 s. Round rest replaces the pause after the last station; no pause after the final round.")}</p>
             {items.filter((item) => !item.superset_group && (!item.circuit_id || item.circuit_id === circuit.id)).map((item) => <label key={item.id} className="flex min-h-12 items-center gap-3 rounded-xl bg-secondary p-3">
@@ -69,16 +70,16 @@ export function CircuitStationFields({ item, planId }: { item: PlanExercise; pla
   const qc = useQueryClient();
   const [busy, setBusy] = useState(false);
   return <div className="mt-3 grid grid-cols-2 gap-2">
-    {(["work_seconds", "rest_seconds"] as const).map((field) => <label key={field} className="text-xs uppercase text-muted-foreground">{t(field === "work_seconds" ? "Work time (seconds)" : "Station rest (seconds)")}
-      <input type="number" inputMode="numeric" disabled={busy} min={field === "work_seconds" ? 5 : 0} max={3600} key={item[field]} defaultValue={item[field] ?? (field === "work_seconds" ? 45 : 15)} className="mt-1 h-11 w-full rounded-lg bg-muted px-3 text-center text-lg font-bold" onBlur={async (event) => {
-        const value = Number(event.target.value), original = item[field] ?? (field === "work_seconds" ? 45 : 15);
-        if (!event.target.value.trim() || !stationSchema.safeParse({ work_seconds: item.work_seconds, rest_seconds: item.rest_seconds, [field]: value }).success) { event.target.value = String(original); toast.error(t("Use whole numbers within the allowed range.")); return; }
+    {(["work_seconds", "rest_seconds"] as const).map((field) => <div key={field} className="text-xs uppercase text-muted-foreground">{t(field === "work_seconds" ? "Work time (seconds)" : "Station rest (seconds)")}
+      <NumberInput label={t(field === "work_seconds" ? "Work time (seconds)" : "Station rest (seconds)")} disabled={busy} min={field === "work_seconds" ? 5 : 0} max={3600} value={item[field] ?? (field === "work_seconds" ? 45 : 15)} onCommit={async (text) => {
+        const value = Number(text), original = item[field] ?? (field === "work_seconds" ? 45 : 15);
+        if (!text.trim() || !stationSchema.safeParse({ work_seconds: item.work_seconds, rest_seconds: item.rest_seconds, [field]: value }).success) { toast.error(t("Use whole numbers within the allowed range.")); return; }
         if (original === value) return;
         setBusy(true);
         try { const { error } = await supabase.from("plan_exercises").update(field === "work_seconds" ? { work_seconds: value } : { rest_seconds: value }).eq("id", item.id).eq("plan_id", planId); if (error) throw new Error(error.message); await qc.invalidateQueries({ queryKey: keys.plan(planId) }); }
         catch { toast.error(t("Could not save circuit. Please try again.")); }
         finally { setBusy(false); }
       }} />
-    </label>)}
+    </div>)}
   </div>;
 }

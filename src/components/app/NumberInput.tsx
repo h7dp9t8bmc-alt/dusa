@@ -35,7 +35,7 @@ export function NumberInput({ label, value, min = 0, max = 500, step = 1, disabl
       <input aria-label={label} inputMode={step < 1 ? "decimal" : "numeric"} value={text} disabled={disabled} onChange={(e) => change(e.target.value)} onBlur={() => onCommit?.(text)} className="h-11 w-full min-w-0 bg-transparent text-center font-display text-lg font-bold text-foreground outline-hidden" />
       <button type="button" aria-label={`${t("Increase")}: ${label}`} disabled={disabled || current >= max} onClick={() => shift(1)} className="flex h-11 items-center justify-center text-primary disabled:opacity-30"><Plus className="h-4 w-4" /></button>
     </div>
-    <Popover open={open} onOpenChange={(next) => { if (next) setDraft(current); setOpen(next); }}>
+    <Popover modal open={open} onOpenChange={(next) => { if (next) setDraft(current); setOpen(next); }}>
       <PopoverTrigger asChild><button type="button" disabled={disabled} aria-label={`${t("Number wheel")}: ${label}`} className="flex min-h-9 w-full items-center justify-center gap-1 text-xs normal-case text-muted-foreground disabled:opacity-30"><SlidersHorizontal className="h-3 w-3" />{t("Number wheel")}</button></PopoverTrigger>
       <PopoverContent className="w-64 rounded-2xl bg-card" onOpenAutoFocus={(e) => e.preventDefault()}>
         <NumberWheel label={label} values={values} initialValue={current} onChange={setDraft} autoFocus />

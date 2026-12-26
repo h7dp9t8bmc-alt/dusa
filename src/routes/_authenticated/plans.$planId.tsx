@@ -12,6 +12,7 @@ import { ExerciseCatalog } from "@/components/app/ExerciseCatalog";
 import { planColorNames, planColors, planColorValue, toPlanColor } from "@/lib/calendar";
 import { cardioEntry, exerciseLabel, matchingExercise, parseMinutes, type CardioExercise, type CatalogExercise } from "@/lib/exercise-catalog";
 import { CircuitEditor, CircuitStationFields } from "@/components/app/CircuitEditor";
+import { NumberInput } from "@/components/app/NumberInput";
 import { PlanExport } from "@/components/app/PlanTransfer";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
@@ -129,23 +130,22 @@ function PlanEdit() {
         </span>
         <button aria-label={t("Remove")} onClick={() => remove(i)} className="text-muted-foreground"><Trash2 className="h-5 w-5" /></button>
       </div>
-      {i.duration_minutes && !i.circuit_id ? <label className="block text-xs uppercase text-muted-foreground">{t("Duration (minutes)")}
-        <input key={i.duration_minutes} inputMode="decimal" defaultValue={String(i.duration_minutes)} onBlur={(e) => {
-          const minutes = parseMinutes(e.target.value);
-          if (minutes === null) { toast.error(t("Enter a duration greater than 0 and up to 600 minutes.")); e.target.value = String(i.duration_minutes); return; }
-          void run(supabase.from("plan_exercises").update({ duration_minutes: minutes }).eq("id", i.id));
-        }} className={num} />
-      </label> : i.duration_minutes ? null : <div className={`grid ${i.circuit_id ? "grid-cols-2" : "grid-cols-3"} gap-2 text-center text-xs uppercase text-muted-foreground`}>
+      {i.duration_minutes && !i.circuit_id ? <div className="block text-xs uppercase text-muted-foreground">{t("Duration (minutes)")}
+        <NumberInput label={t("Duration (minutes)")} key={i.duration_minutes} value={i.duration_minutes} min={0.5} max={600} step={0.5} onCommit={(text) => {
+          const minutes = parseMinutes(text);
+          if (minutes === null) { toast.error(t("Enter a duration greater than 0 and up to 600 minutes.")); return; }
+          if (minutes !== i.duration_minutes) void run(supabase.from("plan_exercises").update({ duration_minutes: minutes }).eq("id", i.id));
+        }} />
+      </div> : i.duration_minutes ? null : <div className={`grid ${i.circuit_id ? "grid-cols-2" : "grid-cols-3"} gap-2 text-center text-xs uppercase text-muted-foreground`}>
         {(["target_sets", "target_reps", "target_weight"] as const).filter((field) => !i.circuit_id || field !== "target_sets").map((f) => (
-          <label key={f}>{f === "target_sets" ? t("Sets") : f === "target_reps" ? t("Reps") : t("Kg")}
-            <input inputMode="decimal" defaultValue={String(i[f])} onBlur={(e) => { const n = Number(e.target.value.replace(",", ".")); if (!Number.isNaN(n)) run(supabase.from("plan_exercises").update(f === "target_sets" ? { target_sets: n } : f === "target_reps" ? { target_reps: n } : { target_weight: n }).eq("id", i.id)); }} className={num} />
-          </label>
+          <div key={f}>{f === "target_sets" ? t("Sets") : f === "target_reps" ? t("Reps") : t("Kg")}
+            <NumberInput label={f === "target_sets" ? t("Sets") : f === "target_reps" ? t("Reps") : t("Weight kg")} value={i[f]} step={f === "target_weight" ? 2.5 : 1} max={f === "target_weight" ? Math.max(500, i[f]) : Math.max(100, i[f])} onCommit={(text) => { const n = Number(text.replace(",", ".")); if (text.trim() && Number.isFinite(n) && n !== i[f]) void run(supabase.from("plan_exercises").update(f === "target_sets" ? { target_sets: n } : f === "target_reps" ? { target_reps: n } : { target_weight: n }).eq("id", i.id)); }} />
+          </div>
         ))}
       </div>}
       {i.circuit_id ? <CircuitStationFields item={i} planId={planId} /> : null}
     </div>
   );
-  const num = "h-11 w-full rounded-lg bg-muted text-center font-display text-lg font-bold outline-hidden";
 
   return (
     <Screen>
