@@ -1,6 +1,7 @@
 # Current work
 
 # Numeric controls
+- [ ] Open the wheel directly inside the tapped number field, with translucent immediate neighbors; check native touch scrolling, confirmation and typing.
 - [x] Keep typing and add plus/minus and staged number wheels to plan, circuit and interval settings, plus existing set wheels.
 - [x] Verify typing, stepping, wheel confirmation/cancellation and phone layout: 152 tests pass; real touch wheel in timer and saving/reloading circuit rounds checked with a separate test account, test plan removed.
 

@@ -2,6 +2,7 @@ export const german: Record<string, string> = {
   "Decrease": "Verringern",
   "Increase": "Erhöhen",
   "Number wheel": "Zahlenrad",
+  "Type value": "Zahl eintippen",
   "Circuit training": "Zirkeltraining",
   "Circuit": "Zirkel",
   "Add circuit block": "Zirkelblock hinzufügen",

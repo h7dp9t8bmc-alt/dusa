@@ -177,6 +177,11 @@
 .number-wheel-row [data-distance="-2"] { transform: rotateX(40deg) scale(.82); }
 .number-wheel-row [data-distance="2"] { transform: rotateX(-40deg) scale(.82); }
 .number-wheel-row [data-distance="-3"], .number-wheel-row [data-distance="3"] { transform: scale(.7); }
+.number-wheel-compact .number-wheel-frame { height: 132px; }
+.number-wheel-compact .number-wheel { height: 132px; padding-block: 44px; mask-image: linear-gradient(transparent, black 25%, black 75%, transparent); }
+.number-wheel-compact .number-wheel-selection { inset-block-start: 44px; background: transparent; border-color: transparent; }
+.number-wheel-compact .number-wheel-row { font-size: 22px; }
+.number-wheel-compact .number-wheel-row [data-distance="-1"], .number-wheel-compact .number-wheel-row [data-distance="1"] { opacity: .45; }
 .set-picker-footer { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 @media (prefers-reduced-motion: reduce) {
   [data-vaul-drawer], [data-vaul-overlay] { animation: none !important; transition: none !important; }

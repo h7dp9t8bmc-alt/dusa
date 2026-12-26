@@ -15,20 +15,22 @@ describe("Number controls", () => {
     expect(screen.getByRole("button", { name: "Increase: Rounds" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Decrease: Rounds" }));
     expect(commit).toHaveBeenLastCalledWith("2");
+    fireEvent.click(screen.getByRole("textbox", { name: "Rounds" }));
+    fireEvent.click(screen.getByRole("button", { name: "Type value: Rounds" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Rounds" }), { target: { value: "1" } });
-    fireEvent.blur(screen.getByRole("textbox", { name: "Rounds" }));
+    fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(commit).toHaveBeenLastCalledWith("1");
     expect(screen.getByRole("button", { name: "Decrease: Rounds" })).toBeDisabled();
   });
   it("wheel cancellation leaves the value unchanged, Done commits it", () => {
     const commit = vi.fn();
     render(<NumberInput label="Rounds" value={2} min={1} max={5} onCommit={commit} />);
-    fireEvent.click(screen.getByRole("button", { name: "Number wheel: Rounds" }));
+    fireEvent.click(screen.getByRole("textbox", { name: "Rounds" }));
     fireEvent.keyDown(screen.getByRole("spinbutton", { name: "Rounds" }), { key: "ArrowDown" });
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(commit).not.toHaveBeenCalled();
     expect(screen.getByRole("textbox", { name: "Rounds" })).toHaveValue("2");
-    fireEvent.click(screen.getByRole("button", { name: "Number wheel: Rounds" }));
+    fireEvent.click(screen.getByRole("textbox", { name: "Rounds" }));
     fireEvent.keyDown(screen.getByRole("spinbutton", { name: "Rounds" }), { key: "ArrowDown" });
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(commit).toHaveBeenCalledWith("3");
@@ -41,5 +43,17 @@ describe("Number controls", () => {
     expect(save).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     expect(save).toHaveBeenCalledWith({ reps: 11, weight: 17.5 });
+  });
+  it("opens on the number field without a separate wheel control and keeps open stepping staged", () => {
+    const commit = vi.fn();
+    render(<NumberInput label="Rounds" value={2} min={1} max={5} onCommit={commit} />);
+    expect(screen.queryByRole("button", { name: "Number wheel: Rounds" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("textbox", { name: "Rounds" }));
+    expect(screen.getByRole("spinbutton", { name: "Rounds" })).toHaveAttribute("aria-valuenow", "2");
+    fireEvent.click(screen.getByRole("button", { name: "Increase: Rounds" }));
+    expect(screen.getByRole("spinbutton", { name: "Rounds" })).toHaveAttribute("aria-valuenow", "3");
+    expect(commit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.getByRole("textbox", { name: "Rounds" })).toHaveValue("2");
   });
 });
